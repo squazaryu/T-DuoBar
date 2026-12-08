@@ -38,13 +38,17 @@ final class UpstreamFeaturesRenderTests: XCTestCase {
 
     @MainActor
     func testRenderWiFiAndSizePreview() async throws {
-        let preferences = UserDefaults.standard
-        let previous = preferences.object(forKey: PreferenceKeys.language)
-        preferences.set("en", forKey: PreferenceKeys.language)
-        defer {
-            if let previous { preferences.set(previous, forKey: PreferenceKeys.language) }
-            else { preferences.removeObject(forKey: PreferenceKeys.language) }
-        }
+        let suite = "NearbyHotspotPreview.\(UUID().uuidString)"
+        let preferences = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { preferences.removePersistentDomain(forName: suite) }
+        let arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+        UserDefaults.standard.setVolatileDomain(arguments.merging([PreferenceKeys.language: "ru"]) { _, new in new },
+            forName: UserDefaults.argumentDomain)
+        defer { UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain) }
+        preferences.set(false, forKey: PreferenceKeys.animationsEnabled)
+        var labels = NearbyHotspotLabels(data: Data())
+        labels.toggle(NearbyWiFiNetwork(id: "labeled", ssid: "Demo Android", rssi: -60, security: .personal, isCurrent: false))
+        preferences.set(try XCTUnwrap(labels.data), forKey: PreferenceKeys.labeledPersonalHotspots)
         let provider = WiFiArtworkProvider()
         let store = SystemStatusStore(startServices: false, nearbyWiFiProvider: provider)
         let output = FileManager.default.temporaryDirectory.appendingPathComponent("T-DuoBar-UpstreamFeatures")
@@ -54,8 +58,9 @@ final class UpstreamFeaturesRenderTests: XCTestCase {
             await store.nearbyWiFiController.activate()
             store.nearbyWiFiController.setMenuVisible(false)
             let content = VStack(alignment: .leading, spacing: 20) {
-                Text("T-DuoBar · Wi-Fi networks").font(.system(size: 20, weight: .semibold, design: .rounded))
+                Text("T-DuoBar").font(.system(size: 20, weight: .semibold, design: .rounded))
                 NearbyWiFiSection(store: store, initiallyExpanded: true, onOpenSettings: {})
+                    .defaultAppStorage(preferences)
                     .font(.system(size: 11))
                     .padding(14).background(.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 12))
                     .frame(width: 304)
@@ -79,7 +84,16 @@ final class UpstreamFeaturesRenderTests: XCTestCase {
             let host = NSHostingView(rootView: content)
             host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
             host.frame = NSRect(origin: .zero, size: host.fittingSize)
-            host.layoutSubtreeIfNeeded()
+            let window = NSWindow(contentRect: host.bounds, styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.setFrameOrigin(NSPoint(x: -10000, y: -10000))
+            window.contentView = host
+            defer { window.contentView = nil; window.close() }
+            for _ in 0..<4 {
+                try await Task.sleep(for: .milliseconds(20))
+                window.setContentSize(host.fittingSize)
+                host.layoutSubtreeIfNeeded()
+            }
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: bitmap)
             let png = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
@@ -100,10 +114,12 @@ final class UpstreamFeaturesRenderTests: XCTestCase {
 private struct WiFiArtworkProvider: NearbyWiFiProviding {
     func scan() async throws -> NearbyWiFiScanResult {
         let networks = [
+            NearbyWiFiScanCandidate(id: "phone", ssid: "Demo iPhone", bssid: nil, rssi: -54, channelNumber: 6,
+                security: .personal, isCurrent: false, advertisesPersonalHotspot: true),
+            NearbyWiFiScanCandidate(id: "android", ssid: "Demo Android", bssid: nil, rssi: -67, channelNumber: 44,
+                security: .personal, isCurrent: false),
             NearbyWiFiScanCandidate(id: "home", ssid: "Home network", bssid: nil, rssi: -60, channelNumber: 36, security: .personal, isCurrent: true),
-            NearbyWiFiScanCandidate(id: "work", ssid: "Office Wi-Fi", bssid: nil, rssi: -48, channelNumber: 6, security: .personal, isCurrent: false),
-            NearbyWiFiScanCandidate(id: "guest", ssid: "Guest network", bssid: nil, rssi: -71, channelNumber: 1, security: .open, isCurrent: false),
-            NearbyWiFiScanCandidate(id: "enterprise", ssid: "Enterprise network", bssid: nil, rssi: -78, channelNumber: 11, security: .enterprise, isCurrent: false)
+            NearbyWiFiScanCandidate(id: "guest", ssid: "Guest network", bssid: nil, rssi: -71, channelNumber: 1, security: .open, isCurrent: false)
         ]
         return NearbyWiFiScanResult(isWiFiPoweredOn: true, networks: networks)
     }

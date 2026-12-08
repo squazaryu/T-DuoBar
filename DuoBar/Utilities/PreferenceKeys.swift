@@ -5,6 +5,7 @@ enum PreferenceKeys {
     static let singleExpandedSection = "menu.singleExpandedSection"
     static let networkDiagnostics = "menu.networkDiagnostics"
     static let showNetworkTraffic = "menu.showNetworkTraffic"
+    static let labeledPersonalHotspots = "menu.labeledPersonalHotspots"
     static let lastMenuBarReady = "diagnostics.lastMenuBarReady"
     static let language = "appearance.language"
     static let popoverLayout = "appearance.popoverLayout"
