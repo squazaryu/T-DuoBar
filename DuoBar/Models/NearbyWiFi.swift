@@ -23,6 +23,7 @@ struct NearbyWiFiScanCandidate: Equatable, Sendable {
     let channelNumber: Int?
     let security: NearbyWiFiSecurity
     let isCurrent: Bool
+    var advertisesPersonalHotspot = false
 }
 
 struct NearbyWiFiNetwork: Identifiable, Equatable, Sendable {
@@ -31,6 +32,7 @@ struct NearbyWiFiNetwork: Identifiable, Equatable, Sendable {
     let rssi: Int
     let security: NearbyWiFiSecurity
     let isCurrent: Bool
+    var advertisesPersonalHotspot = false
 
     var signalLevel: WiFiSignalLevel {
         if rssi >= -67 { return .strong }
@@ -38,17 +40,32 @@ struct NearbyWiFiNetwork: Identifiable, Equatable, Sendable {
         return .weak
     }
 
-    var signalSymbolName: String {
-        switch signalLevel {
-        case .strong: "wifi"
-        case .medium: "wifi"
-        case .weak: "wifi"
-        case .disconnected, .disabled, .unavailable: "wifi"
-        }
-    }
-
     var signalSymbolVariableValue: Double {
         signalLevel.symbolVariableValue ?? 0.5
+    }
+}
+
+struct NearbyHotspotLabels {
+    private var labels: Set<String>
+
+    init(data: Data) {
+        labels = (try? JSONDecoder().decode(Set<String>.self, from: data)) ?? []
+    }
+
+    var data: Data? { try? JSONEncoder().encode(labels.sorted()) }
+
+    func includes(_ network: NearbyWiFiNetwork) -> Bool {
+        network.advertisesPersonalHotspot || labels.contains(Self.key(for: network))
+    }
+
+    mutating func toggle(_ network: NearbyWiFiNetwork) {
+        let key = Self.key(for: network)
+        if labels.remove(key) == nil { labels.insert(key) }
+    }
+
+    private static func key(for network: NearbyWiFiNetwork) -> String {
+        // A phone can change its BSSID. The label applies to the displayed network.
+        "\(network.security.rawValue)|\(network.ssid)"
     }
 }
 
@@ -65,7 +82,8 @@ enum NearbyWiFiListBuilder {
                 rssi: candidate.rssi,
                 channelNumber: candidate.channelNumber,
                 security: candidate.security,
-                isCurrent: candidate.isCurrent
+                isCurrent: candidate.isCurrent,
+                advertisesPersonalHotspot: candidate.advertisesPersonalHotspot
             )
             let identity = "\(ssid)|\(candidate.security.rawValue)"
 
@@ -85,7 +103,8 @@ enum NearbyWiFiListBuilder {
                     ssid: $0.ssid,
                     rssi: $0.rssi,
                     security: $0.security,
-                    isCurrent: $0.isCurrent
+                    isCurrent: $0.isCurrent,
+                    advertisesPersonalHotspot: $0.advertisesPersonalHotspot
                 )
             }
             .sorted(by: sortBefore)

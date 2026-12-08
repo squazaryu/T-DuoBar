@@ -43,6 +43,10 @@ final class LocalizationTests: XCTestCase {
 
         "Battery percentage in menu bar",
         "Nearby Networks",
+        "Personal Hotspots",
+        "For Instant Hotspot, open Wi-Fi settings.",
+        "Mark as Personal Hotspot",
+        "Remove Hotspot Label",
         "Scanning…",
         "Joining…",
         "No nearby networks found. Check Location Services or open Wi-Fi Settings.",

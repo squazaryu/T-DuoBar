@@ -250,6 +250,10 @@
 
 // On-demand Wi-Fi controls and fitted icon sizes.
 "Nearby Networks" = "Netzwerke in der Nähe";
+"Personal Hotspots" = "Persönliche Hotspots";
+"For Instant Hotspot, open Wi-Fi settings." = "Öffne für Instant Hotspot die WLAN-Einstellungen.";
+"Mark as Personal Hotspot" = "Als persönlichen Hotspot markieren";
+"Remove Hotspot Label" = "Hotspot-Markierung entfernen";
 "Scanning…" = "Suche läuft…";
 "Joining…" = "Verbinden…";
 "No nearby networks found. Check Location Services or open Wi-Fi Settings." = "Keine Netzwerke gefunden. Prüfe die Ortungsdienste oder öffne die WLAN-Einstellungen.";

@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 @testable import DuoBar
 
@@ -17,6 +18,47 @@ final class NearbyWiFiTests: XCTestCase {
         XCTAssertEqual(list.count, 2)
         XCTAssertFalse(NearbyWiFiSecurity.enterprise.supportsDirectAssociation)
         XCTAssertFalse(NearbyWiFiSecurity.unsupported.supportsDirectAssociation)
+    }
+
+    func testAppleHotspotMarkerMustBeInACompleteVendorElement() {
+        let marker: [UInt8] = [221, 10, 0x00, 0x17, 0xf2, 0x06, 1, 1, 3, 1, 0, 0]
+        let frame = Data([0, 0, 1, 1, 0x82] + marker)
+        XCTAssertTrue(PersonalHotspotAdvertisement.isPresent(in: frame))
+        XCTAssertTrue(PersonalHotspotAdvertisement.isPresent(in: frame.dropFirst(2)))
+        XCTAssertFalse(PersonalHotspotAdvertisement.isPresent(in: nil))
+        XCTAssertFalse(PersonalHotspotAdvertisement.isPresent(in: Data(marker.dropLast())))
+        XCTAssertFalse(PersonalHotspotAdvertisement.isPresent(in: Data([1, UInt8(marker.count)] + marker)))
+        XCTAssertFalse(PersonalHotspotAdvertisement.isPresent(in: Data([221, 5, 0x00, 0x17, 0xf2, 0x0d, 1])))
+        XCTAssertFalse(PersonalHotspotAdvertisement.isPresent(in: Data([221, 5, 0x50, 0x6f, 0x9a, 0x06, 1])))
+        XCTAssertFalse(PersonalHotspotAdvertisement.isPresent(in: Data([221, 4, 0x00, 0x17, 0xf2, 0x06])))
+    }
+
+    func testNearbyResultsUseTheSelectedAccessPointsAdvertisement() {
+        var hotspot = candidate("hotspot", ssid: " Phone ", rssi: -65, current: true)
+        hotspot.advertisesPersonalHotspot = true
+        let strongerWiFi = candidate("wifi", ssid: "Phone", rssi: -40)
+        let misleadingName = candidate("office", ssid: "iPhone Hotspot")
+
+        let list = NearbyWiFiListBuilder.makeNetworks(from: [hotspot, strongerWiFi, misleadingName])
+        XCTAssertEqual(list.filter(\.advertisesPersonalHotspot).map(\.id), ["hotspot"])
+        XCTAssertEqual(list.first?.ssid, "Phone")
+        XCTAssertTrue(list.first?.isCurrent == true)
+        XCTAssertEqual(list.first { $0.id == "office" }?.advertisesPersonalHotspot, false)
+    }
+
+    func testManualHotspotLabelSurvivesAScanAndCanBeRemoved() throws {
+        let first = NearbyWiFiNetwork(id: "first-scan", ssid: "Demo Android", rssi: -65, security: .personal, isCurrent: false)
+        let rescanned = NearbyWiFiNetwork(id: "next-scan", ssid: first.ssid, rssi: -50, security: .personal, isCurrent: true)
+        let openNetwork = NearbyWiFiNetwork(id: "open", ssid: first.ssid, rssi: -40, security: .open, isCurrent: false)
+        var labels = NearbyHotspotLabels(data: Data("invalid".utf8))
+        XCTAssertFalse(labels.includes(first))
+        labels.toggle(first)
+
+        var restored = NearbyHotspotLabels(data: try XCTUnwrap(labels.data))
+        XCTAssertTrue(restored.includes(rescanned))
+        XCTAssertFalse(restored.includes(openNetwork))
+        restored.toggle(rescanned)
+        XCTAssertFalse(restored.includes(first))
     }
 
     @MainActor
