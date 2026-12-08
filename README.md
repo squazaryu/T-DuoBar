@@ -7,9 +7,9 @@
   <img alt="macOS 13 or later" src="https://img.shields.io/badge/macOS-13%2B-222222?logo=apple&amp;logoColor=white">
   <img alt="Apple Silicon and Intel" src="https://img.shields.io/badge/Universal_2-Apple_Silicon_%2B_Intel-248A3D">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.15.1"><img alt="Experimental release 1.15.1" src="https://img.shields.io/badge/release-1.15.1_experimental-orange"></a>
+  <a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.15.2"><img alt="Experimental release 1.15.2" src="https://img.shields.io/badge/release-1.15.2_experimental-orange"></a>
 </p>
-<p align="center"><a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.15.1">Download</a> · <a href="README.ru.md">Русский</a> · <a href="docs/COMPARISON.md">Compare forks</a> · <a href="DEVELOPMENT.md">Source &amp; build</a></p>
+<p align="center"><a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.15.2">Download</a> · <a href="README.ru.md">Русский</a> · <a href="docs/COMPARISON.md">Compare forks</a> · <a href="DEVELOPMENT.md">Source &amp; build</a></p>
 
 An independent community fork of [DuoBar by Mike Li (Mikeli7666)](https://github.com/Mikeli7666/DuoBar). Keep battery, network and audio together in one menu bar indicator, with a more capable pop-up when you need the details.
 
@@ -91,7 +91,7 @@ After enabling diagnostics, Network offers **Check connection**. It checks HTTPS
 
 ## Install and update
 
-[Download the 1.15.1 DMG](https://github.com/squazaryu/T-DuoBar/releases/download/v1.15.1/T-DuoBar-1.15.1.dmg?build=43) · [Release notes and SHA-256](https://github.com/squazaryu/T-DuoBar/releases/tag/v1.15.1)
+[Download the 1.15.2 DMG](https://github.com/squazaryu/T-DuoBar/releases/download/v1.15.2/T-DuoBar-1.15.2.dmg?build=44) · [Release notes and SHA-256](https://github.com/squazaryu/T-DuoBar/releases/tag/v1.15.2)
 
 ```sh
 brew install --cask squazaryu/tap/t-duobar
@@ -116,6 +116,21 @@ If adopting a manually installed app, quit it and back up `/Applications/DuoBar.
 T-DuoBar keeps the four dots dedicated to **volume**, and builds out the battery/network/audio pop-up, VPN visibility, appearance settings, localization and Homebrew update flow. For example, [hummusaki/DuoBar](https://github.com/hummusaki/DuoBar#readme) focuses on configurable Bluetooth dots and classic/split-ring styles. Percentages and accessory readings also appear in other forks; we do not claim them as exclusive features.
 
 See the [documented comparison with upstream and another fork](docs/COMPARISON.md), checked on 21 October 2026.
+
+## New in 1.15.2 · build 44
+
+**Network → Nearby Networks** groups recognized and manually marked mobile hotspots under **Personal Hotspots**, with a chain icon. To move a regular Wi-Fi entry into the group, right-click it and choose **Mark as Personal Hotspot**. The app remembers the label by network name and security type. For an iPhone or iPad discovered by Instant Hotspot, open **Wi-Fi Settings…**.
+
+<details>
+<summary>Nearby networks in light and dark appearance</summary>
+
+| Light | Dark |
+| --- | --- |
+| <img src="assets/1.15.2/hotspots-light.png" width="348" alt="Nearby Networks with a separate Personal Hotspots group in light appearance"> | <img src="assets/1.15.2/hotspots-dark.png" width="348" alt="Nearby Networks with a separate Personal Hotspots group in dark appearance"> |
+
+</details>
+
+[Release notes](release/1.15.2/RELEASE_NOTES_1.15.2.md) · [Validation and limits](release/1.15.2/VALIDATION.md)
 
 ## New in 1.15.1 · build 43
 
@@ -145,7 +160,7 @@ System readings are processed locally. There is no analytics backend or upload o
 
 VPN status includes only configured connections reported by macOS. It does not prove that all traffic is protected. A tunnel interface alone is not treated as proof of a VPN connection. Device battery data and time estimates depend on macOS/device support; missing readings remain explicit. Joining Wi-Fi starts only after explicit selection of a network; password-protected networks also require the Join button. Passwords are passed in memory to CoreWLAN and are never saved or logged. Enterprise and unsupported networks open macOS Wi-Fi Settings. T-DuoBar does not pair Bluetooth devices, and the charge-limit readout is unavailable.
 
-See [VALIDATION.md](release/1.15.1/VALIDATION.md) for the hardware, runtime and packaging checks for the current release.
+See [VALIDATION.md](release/1.15.2/VALIDATION.md) for the runtime and packaging checks for the current release.
 
 ## Build, source and credits
 
