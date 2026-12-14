@@ -5,6 +5,7 @@ enum PreferenceKeys {
     static let singleExpandedSection = "menu.singleExpandedSection"
     static let networkDiagnostics = "menu.networkDiagnostics"
     static let showNetworkTraffic = "menu.showNetworkTraffic"
+    static let showNetworkHistory = "menu.showNetworkHistory"
     static let labeledPersonalHotspots = "menu.labeledPersonalHotspots"
     static let lastMenuBarReady = "diagnostics.lastMenuBarReady"
     static let language = "appearance.language"
@@ -36,6 +37,7 @@ enum PreferenceKeys {
     static let lowBatteryNotificationEnabled = "battery.notificationEnabled"
     static let lowBatteryNotificationThreshold = "battery.notificationThreshold"
     static let lowBatteryNotificationSound = "battery.notificationSound"
+    static let vpnDisconnectNotificationProfile = "vpn.disconnectNotificationProfile"
 
     static let showDesktopIndicator = "desktopIndicator.enabled"
     static let desktopIndicatorSize = "desktopIndicator.size"

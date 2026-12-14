@@ -122,12 +122,13 @@
 "Low battery" = "電池電量低";
 "Battery threshold" = "電量閾值";
 "Notification sound" = "通知聲音";
-"One alert when battery crosses the threshold." = "電量低於閾值時提醒一次。";
+"Shows a 10-second pop-up by the menu bar icon when the battery reaches the threshold." = "電量達到門檻時，選單列圖示旁會顯示 10 秒的提示。";
+"Preview low battery alert" = "預覽低電量提醒";
 "Notification Settings…" = "通知設定…";
 "Allow DuoBar notifications in System Settings." = "請在系統設定中允許 DuoBar 通知。";
 "Unable to enable notifications" = "無法啟用通知";
-"Unable to deliver battery notification" = "無法傳送電池通知";
-"Estimated %d minutes of battery remaining" = "預計電池剩餘 %d 分鐘";
+"Low battery notification title" = "電量低";
+"≈%d min left" = "約剩 %d 分鐘";
 "Power source" = "電源";
 "Adapter power" = "轉接器功率";
 "Charge limit" = "充電上限";
@@ -328,3 +329,25 @@
 "Indicator size" = "指示器大小";
 "Medium" = "中";
 "Drag the indicator to move it." = "拖曳指示器即可移動。";
+
+// Wi-Fi link, network history and VPN notifications
+"Show recent network changes" = undefined;
+"Keeps the last eight changes until T-DuoBar quits." = undefined;
+"Recent network changes" = undefined;
+"No changes recorded yet." = undefined;
+"Connected via Wi-Fi" = undefined;
+"Connected via Ethernet" = undefined;
+"Network connection lost" = undefined;
+"Switched Wi-Fi network" = undefined;
+"Switched Wi-Fi access point" = undefined;
+"Wi-Fi link speed" = undefined;
+"%d Mbps" = undefined;
+"%d · %d MHz" = undefined;
+"Reported Wi-Fi transmit rate between your Mac and the access point." = undefined;
+"VPN disconnect alert" = undefined;
+"VPN profile" = undefined;
+"Selected VPN profile unavailable" = undefined;
+"Notify when the selected VPN disconnects, including with the menu closed." = undefined;
+"VPN disconnected alert" = undefined;
+"VPN profile %@ disconnected." = undefined;
+"Unable to deliver VPN notification" = undefined;

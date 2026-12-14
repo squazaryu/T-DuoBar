@@ -3,72 +3,114 @@ import IOKit
 import IOKit.ps
 
 enum AccessoryBatteryFallbacks {
-    static func fillMissingLevels(
+    struct Reading: Equatable {
+        var percentage: Int?
+        var isCharging: Bool?
+    }
+
+    static func fillMissingReadings(
         _ connected: [AccessoryBattery],
-        readHID: (Set<String>) -> [String: Int],
-        readPowerSources: () -> [String: Int]
+        readHID: (Set<String>) -> [String: Reading],
+        readPowerSources: () -> [String: Reading]
     ) -> [AccessoryBattery] {
-        let missing = connected.filter { $0.percentage == nil }
+        let missing = connected.filter(needsReading)
         guard !missing.isEmpty else { return connected }
         let addresses = Set(missing.compactMap(\.bluetoothAddress))
-        let hidLevels = addresses.isEmpty ? [:] : readHID(addresses)
+        let hidReadings = addresses.isEmpty ? [:] : readHID(addresses)
         var result = connected
-        for index in result.indices where result[index].percentage == nil {
-            if let address = result[index].bluetoothAddress, let level = hidLevels[address] {
-                result[index].levels["main"] = level
+        for index in result.indices where needsReading(result[index]) {
+            if let address = result[index].bluetoothAddress, let reading = hidReadings[address] {
+                fill(reading, into: &result[index])
             }
         }
-        guard result.contains(where: { $0.percentage == nil }) else { return result }
 
         // pmset has no Bluetooth address. A name must be unique among all
         // connected devices, including devices that already have a reading.
         let grouped = Dictionary(grouping: connected, by: { nameKey($0.name) })
         let candidates = result.indices.filter {
-            result[$0].percentage == nil && grouped[nameKey(result[$0].name)]?.count == 1
+            needsReading(result[$0]) && grouped[nameKey(result[$0].name)]?.count == 1
         }
         guard !candidates.isEmpty else { return result }
-        let powerLevels = readPowerSources()
+        let powerReadings = readPowerSources()
         for index in candidates {
-            result[index].levels["main"] = powerLevels[nameKey(result[index].name)]
+            if let reading = powerReadings[nameKey(result[index].name)] {
+                fill(reading, into: &result[index])
+            }
         }
         return result
     }
 
-    static func readHIDLevels(for addresses: Set<String>) -> [String: Int] {
+    private static func needsReading(_ item: AccessoryBattery) -> Bool {
+        item.percentage == nil || item.isCharging == nil
+    }
+
+    private static func fill(_ reading: Reading, into item: inout AccessoryBattery) {
+        if item.percentage == nil { item.levels["main"] = reading.percentage }
+        if item.isCharging == nil { item.isCharging = reading.isCharging }
+    }
+
+    static func readHIDReadings(for addresses: Set<String>) -> [String: Reading] {
+        var readings: [String: [Reading]] = [:]
+        for serviceClass in ["AppleDeviceManagementHIDEventService", "IOHIDDevice"] {
+            collectHIDReadings(className: serviceClass, addresses: addresses, into: &readings)
+        }
+        return readings.mapValues { entries in
+            let levels = Set(entries.compactMap(\.percentage))
+            let states = Set(entries.compactMap(\.isCharging))
+            return Reading(percentage: levels.count == 1 ? levels.first : nil,
+                isCharging: states.count == 1 ? states.first : nil)
+        }
+    }
+
+    private static func collectHIDReadings(className: String, addresses: Set<String>, into readings: inout [String: [Reading]]) {
         var iterator: io_iterator_t = IO_OBJECT_NULL
         guard IOServiceGetMatchingServices(kIOMainPortDefault,
-            IOServiceMatching("AppleDeviceManagementHIDEventService"), &iterator) == KERN_SUCCESS else { return [:] }
+            IOServiceMatching(className), &iterator) == KERN_SUCCESS else { return }
         defer { IOObjectRelease(iterator) }
 
-        var readings: [String: Set<Int>] = [:]
         while !Task.isCancelled {
             let service = IOIteratorNext(iterator)
             guard service != IO_OBJECT_NULL else { break }
             defer { IOObjectRelease(service) }
-            guard registryProperty(service, "Transport") as? String == "Bluetooth",
-                  let address = AccessoryBatteryParser.normalizedAddress(registryProperty(service, "DeviceAddress") as? String),
-                  addresses.contains(address),
-                  let level = AccessoryBatteryParser.percentage(registryProperty(service, "BatteryPercent")) else { continue }
-            readings[address, default: []].insert(level)
+            guard let transport = registryProperty(service, "Transport") as? String,
+                  ["bluetooth", "bluetooth low energy"].contains(transport.lowercased()) else { continue }
+            let rawAddress = registryProperty(service, "DeviceAddress") as? String
+            let serial = registryProperty(service, "SerialNumber") as? String
+            guard let address = AccessoryBatteryParser.normalizedAddress(rawAddress)
+                    ?? AccessoryBatteryParser.normalizedAddress(serial), addresses.contains(address) else { continue }
+            readings[address, default: []].append(Reading(
+                percentage: AccessoryBatteryParser.percentage(registryProperty(service, "BatteryPercent")),
+                isCharging: AccessoryBatteryParser.chargingState(registryProperty(service, "IsCharging"))
+            ))
         }
-        return readings.compactMapValues { $0.count == 1 ? $0.first : nil }
     }
 
-    static func powerLevels(in report: Data, excluding names: Set<String>) -> [String: Int] {
+    static func powerReadings(in report: Data, excluding names: Set<String>) -> [String: Reading] {
         guard let output = String(data: report, encoding: .utf8) else { return [:] }
         let sourceLine = #/[ \t]*-(.+) \(id=-?[0-9]+\)\t([^\t]*) present: true[ \t]*/#
         let percentagePrefix = #/([0-9]{1,3})%;/#
         let excluded = Set(names.map(nameKey))
         var seenNames = Set<String>()
-        var readings: [String: Int] = [:]
+        var readings: [String: Reading] = [:]
         for line in output.split(whereSeparator: \.isNewline) {
             guard let match = line.wholeMatch(of: sourceLine) else { continue }
             let name = nameKey(match.1)
             guard !name.isEmpty, !excluded.contains(name) else { continue }
-            if seenNames.insert(name).inserted, let charge = match.2.prefixMatch(of: percentagePrefix) {
-                readings[name] = AccessoryBatteryParser.percentage(String(charge.1))
-            } else {
+            guard seenNames.insert(name).inserted else {
                 readings.removeValue(forKey: name)
+                continue
+            }
+            let charge = match.2.prefixMatch(of: percentagePrefix)
+            let percentage = charge.flatMap { AccessoryBatteryParser.percentage(String($0.1)) }
+            let stateStart = charge?.range.upperBound ?? match.2.startIndex
+            let stateText = match.2[stateStart...].split(separator: ";")
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+            let isCharging = stateText.lazy.compactMap { value -> Bool? in
+                if value == "finishing charge" { return true }
+                return AccessoryBatteryParser.chargingState(value)
+            }.first
+            if percentage != nil || isCharging != nil {
+                readings[name] = Reading(percentage: percentage, isCharging: isCharging)
             }
         }
         return readings

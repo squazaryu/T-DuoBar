@@ -9,6 +9,7 @@ final class SystemStatusStore: ObservableObject {
 
     let networkDiagnostics: NetworkDiagnosticsService
     let networkTraffic: NetworkTrafficMonitor
+    let networkHistory = NetworkConnectionHistory()
     @Published private(set) var isPopoverVisible = false
     let batteryHistory: BatteryHistoryStore
     let accessoryBatteryService: AccessoryBatteryService
@@ -82,6 +83,7 @@ final class SystemStatusStore: ObservableObject {
             let gainedLocationAccess = self.status.network.ssidAuthorization != .authorized
                 && value.ssidAuthorization == .authorized
             self.nearbyWiFiController.networkChanged(wifiPoweredOn: value.isWiFiPoweredOn)
+            self.networkHistory.observe(value)
             self.mutate { $0.network = value }
             if gainedLocationAccess { self.nearbyWiFiController.invalidateScanCache() }
         }
@@ -99,6 +101,9 @@ final class SystemStatusStore: ObservableObject {
         }
 
         if startServices {
+            self.vpnStatusService.onDisconnectAlert = { [weak self] profile in
+                self?.batteryNotificationService?.notifyVPNDisconnected(profile)
+            }
             batteryService.start()
             networkService.start()
             audioOutputService.start()
@@ -118,6 +123,13 @@ final class SystemStatusStore: ObservableObject {
         guard isPopoverVisible != visible else { return }
         networkTraffic.setPopoverVisible(visible)
         isPopoverVisible = visible
+    }
+
+    func setNetworkHistoryEnabled(_ enabled: Bool) {
+        guard networkHistory.isEnabled != enabled else { return }
+        networkHistory.setEnabled(enabled)
+        if enabled { networkHistory.observe(status.network) }
+        networkService.setTracksWiFiRoaming(enabled)
     }
 
     func requestWiFiSSIDAccess(trigger: LocationRequestTrigger) {
@@ -251,7 +263,6 @@ final class SystemStatusStore: ObservableObject {
         batteryHistory.record(battery)
         laptopRingModeController.update(with: battery)
         mutate { $0.battery = battery }
-        batteryNotificationService?.update(battery)
     }
 
     #if DEBUG

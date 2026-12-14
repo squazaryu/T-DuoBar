@@ -75,10 +75,10 @@ final class AccessoryBatteryService: ObservableObject {
 
     nonisolated static func readConnectedAccessories() -> [AccessoryBattery]? {
         guard let connected = readReport(), !Task.isCancelled else { return nil }
-        return AccessoryBatteryFallbacks.fillMissingLevels(connected, readHID: AccessoryBatteryFallbacks.readHIDLevels) {
+        return AccessoryBatteryFallbacks.fillMissingReadings(connected, readHID: AccessoryBatteryFallbacks.readHIDReadings) {
             guard let report = readSystemOutput(executable: URL(fileURLWithPath: "/usr/bin/pmset"),
                 arguments: ["-g", "accps"], timeout: 2) else { return [:] }
-            return AccessoryBatteryFallbacks.powerLevels(in: report, excluding: AccessoryBatteryFallbacks.systemPowerSourceNames())
+            return AccessoryBatteryFallbacks.powerReadings(in: report, excluding: AccessoryBatteryFallbacks.systemPowerSourceNames())
         }
     }
 

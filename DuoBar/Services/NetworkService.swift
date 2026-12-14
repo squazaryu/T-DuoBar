@@ -5,7 +5,7 @@ import Foundation
 @preconcurrency import Network
 
 @MainActor
-final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate {
+final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate, CWEventDelegate {
     var onStatusChange: ((NetworkStatus) -> Void)?
 
     private let client = CWWiFiClient.shared()
@@ -21,6 +21,8 @@ final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate 
     #endif
     private var lastStatus: NetworkStatus?
     private var isStarted = false
+    private var tracksWiFiRoaming = false
+    private var isMonitoringWiFiRoaming = false
     private var ssidAccessCoordinator = SSIDAccessCoordinator()
 
     override init() {
@@ -87,6 +89,44 @@ final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate 
         refresh(reason: .manual)
     }
 
+    func setTracksWiFiRoaming(_ enabled: Bool) {
+        guard isStarted, tracksWiFiRoaming != enabled else { return }
+        tracksWiFiRoaming = enabled
+        if enabled {
+            client.delegate = self
+            do {
+                try client.startMonitoringEvent(with: .bssidDidChange)
+                isMonitoringWiFiRoaming = true
+            } catch {
+                // Existing path and detail refreshes can still report an observed change.
+                client.delegate = nil
+            }
+        } else if isMonitoringWiFiRoaming {
+            try? client.stopMonitoringEvent(with: .bssidDidChange)
+            client.delegate = nil
+            isMonitoringWiFiRoaming = false
+        }
+        refresh()
+    }
+
+    nonisolated func bssidDidChangeForWiFiInterface(withName interfaceName: String) {
+        Task { @MainActor [weak self] in
+            guard let self, self.tracksWiFiRoaming,
+                  self.lastStatus?.interfaceName == interfaceName else { return }
+            self.refresh(reason: .pathChange)
+        }
+    }
+
+    nonisolated static func readWiFiLinkRate(interfaceName: String) async -> Int? {
+        let task = Task.detached(priority: .utility) {
+            guard !Task.isCancelled,
+                  let interface = CWWiFiClient.shared().interface(withName: interfaceName) else { return nil as Int? }
+            let rate = interface.transmitRate()
+            return rate > 0 ? Int(exactly: rate.rounded()) : nil
+        }
+        return await withTaskCancellationHandler(operation: { await task.value }, onCancel: { task.cancel() })
+    }
+
     private func refresh(reason: NetworkRefreshReason) {
         let path = latestPath ?? pathMonitor.currentPath
         let defaultWiFiInterface = client.interface()
@@ -113,6 +153,7 @@ final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate 
             let rawRSSI = wifiInterface.rssiValue()
             rssi = rawRSSI == 0 ? nil : rawRSSI
         }
+        let channel = transport == .wifi && isConnected ? wifiInterface?.wlanChannel() : nil
 
         let status = NetworkStatus(
             isAvailable: wifiInterface != nil || !path.availableInterfaces.isEmpty,
@@ -122,8 +163,10 @@ final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate 
             isWiFiPoweredOn: wifiPoweredOn,
             ssid: ssid,
             rssi: rssi,
-            wifiChannel: transport == .wifi && isConnected ? wifiInterface?.wlanChannel()?.channelNumber : nil,
-            wifiBand: transport == .wifi && isConnected ? Self.bandName(wifiInterface?.wlanChannel()) : nil,
+            wifiChannel: channel?.channelNumber,
+            wifiBand: Self.bandName(channel),
+            wifiChannelWidthMHz: Self.widthMHz(channel),
+            wifiBSSID: tracksWiFiRoaming && ssid != nil ? wifiInterface?.bssid()?.lowercased() : nil,
             localIPAddress: isConnected ? LocalNetworkAddress.ipv4(interface: connection.interfaceName) : nil,
             ssidAuthorization: SSIDAuthorizationState(locationManager.authorizationStatus),
             isExpensive: path.isExpensive
@@ -156,6 +199,16 @@ final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate 
         case .band2GHz: return "2.4 GHz"
         case .band5GHz: return "5 GHz"
         case .band6GHz: return "6 GHz"
+        default: return nil
+        }
+    }
+
+    private static func widthMHz(_ channel: CWChannel?) -> Int? {
+        switch channel?.channelWidth {
+        case .width20MHz: return 20
+        case .width40MHz: return 40
+        case .width80MHz: return 80
+        case .width160MHz: return 160
         default: return nil
         }
     }
@@ -221,6 +274,7 @@ final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate 
     deinit {
         detailRefreshTimer?.invalidate()
         pathMonitor.cancel()
+        if isMonitoringWiFiRoaming { try? client.stopMonitoringEvent(with: .bssidDidChange) }
         if let applicationActivationObserver {
             NotificationCenter.default.removeObserver(applicationActivationObserver)
         }

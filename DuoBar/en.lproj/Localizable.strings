@@ -122,12 +122,13 @@
 "Low battery" = "Low battery";
 "Battery threshold" = "Battery threshold";
 "Notification sound" = "Notification sound";
-"One alert when battery crosses the threshold." = "One alert when battery crosses the threshold.";
+"Shows a 10-second pop-up by the menu bar icon when the battery reaches the threshold." = "Shows a 10-second pop-up by the menu bar icon when the battery reaches the threshold.";
+"Preview low battery alert" = "Preview low battery alert";
 "Notification Settings…" = "Notification Settings…";
 "Allow DuoBar notifications in System Settings." = "Allow DuoBar notifications in System Settings.";
 "Unable to enable notifications" = "Unable to enable notifications";
-"Unable to deliver battery notification" = "Unable to deliver battery notification";
-"Estimated %d minutes of battery remaining" = "Estimated %d minutes of battery remaining";
+"Low battery notification title" = "Low battery";
+"≈%d min left" = "≈%d min left";
 "Power source" = "Power source";
 "Adapter power" = "Adapter power";
 "Charge limit" = "Charge limit";
@@ -328,3 +329,25 @@
 "Indicator size" = "Indicator size";
 "Medium" = "Medium";
 "Drag the indicator to move it." = "Drag the indicator to move it.";
+
+// Wi-Fi link, network history and VPN notifications
+"Show recent network changes" = "Показывать последние изменения сети";
+"Keeps the last eight changes until T-DuoBar quits." = "До выхода из T‑DuoBar хранятся восемь последних изменений.";
+"Recent network changes" = "Последние изменения сети";
+"No changes recorded yet." = "Изменений пока нет.";
+"Connected via Wi-Fi" = "Подключено по Wi‑Fi";
+"Connected via Ethernet" = "Подключено по Ethernet";
+"Network connection lost" = "Соединение потеряно";
+"Switched Wi-Fi network" = "Смена сети Wi‑Fi";
+"Switched Wi-Fi access point" = "Смена точки доступа Wi‑Fi";
+"Wi-Fi link speed" = "Скорость соединения Wi‑Fi";
+"%d Mbps" = "%d Мбит/с";
+"%d · %d MHz" = "%d · %d МГц";
+"Reported Wi-Fi transmit rate between your Mac and the access point." = "Скорость передачи по Wi‑Fi от Mac до точки доступа по данным macOS.";
+"VPN disconnect alert" = "Уведомление об отключении VPN";
+"VPN profile" = "Профиль VPN";
+"Selected VPN profile unavailable" = "Выбранный профиль VPN недоступен";
+"Notify when the selected VPN disconnects, including with the menu closed." = "Сообщает об отключении выбранного VPN, даже когда меню закрыто.";
+"VPN disconnected alert" = "VPN отключён";
+"VPN profile %@ disconnected." = "Профиль VPN «%@» отключён.";
+"Unable to deliver VPN notification" = "Не удалось показать уведомление VPN";

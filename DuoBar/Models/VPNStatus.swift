@@ -46,3 +46,31 @@ struct VPNStatus: Equatable, Sendable {
         return (matching.isEmpty ? connections : matching).map(\.displayName).joined(separator: ", ")
     }
 }
+
+struct VPNDisconnectAlertGate {
+    var profileID: String? = nil
+    private var wasConnected = false
+
+    mutating func observe(_ status: VPNStatus) -> VPNConnection? {
+        guard status.isAvailable, let profileID,
+              let profile = status.connections.first(where: { $0.id == profileID }) else {
+            reset()
+            return nil
+        }
+        switch profile.state {
+        case .connected:
+            wasConnected = true
+        case .disconnected:
+            let shouldAlert = wasConnected
+            reset()
+            return shouldAlert ? profile : nil
+        case .unavailable, .notConfigured:
+            reset()
+        case .connecting, .disconnecting:
+            break
+        }
+        return nil
+    }
+
+    mutating func reset() { wasConnected = false }
+}

@@ -7,6 +7,7 @@ struct MenuExperienceSettingsView: View {
     @AppStorage(PreferenceKeys.singleExpandedSection) private var single = false
     @AppStorage(PreferenceKeys.networkDiagnostics) private var diagnostics = false
     @AppStorage(PreferenceKeys.showNetworkTraffic) private var traffic = false
+    @AppStorage(PreferenceKeys.showNetworkHistory) private var history = false
 
     var body: some View {
         Section(localized("Menu options")) {
@@ -19,6 +20,8 @@ struct MenuExperienceSettingsView: View {
                 .font(.caption).foregroundStyle(.secondary)
             Toggle(localized("Show live network traffic"), isOn: $traffic)
                 .help(localized("Measures the active interface while Network is expanded."))
+            Toggle(localized("Show recent network changes"), isOn: $history)
+                .help(localized("Keeps the last eight changes until T-DuoBar quits."))
         }
     }
 }

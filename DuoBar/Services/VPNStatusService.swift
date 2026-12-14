@@ -12,8 +12,18 @@ final class VPNStatusService: ObservableObject {
     private var refreshTask: Task<Void, Never>?
     private var generation = 0
     private var needsRefresh = false
+    private var disconnectAlert = VPNDisconnectAlertGate()
+    private var alertsSuspended = false
+    private var wakeTask: Task<Void, Never>?
+    var onDisconnectAlert: ((VPNConnection) -> Void)?
 
-    init(reader: @escaping @Sendable () async -> VPNStatus = {
+    init(reader: @escaping @Sendable () async -> VPNStatus = { await VPNStatusService.readSystemStatus() },
+         monitor: (any VPNChangeMonitoring)? = nil) {
+        self.reader = reader
+        self.monitor = monitor ?? SystemConfigurationVPNMonitor()
+    }
+
+    nonisolated static func readSystemStatus() async -> VPNStatus {
         guard !Task.isCancelled else { return .unavailable }
         let worker = Task.detached(priority: .utility) { () -> VPNStatus in
             guard !Task.isCancelled else { return .unavailable }
@@ -24,9 +34,6 @@ final class VPNStatusService: ObservableObject {
         }, onCancel: {
             worker.cancel()
         })
-    }, monitor: (any VPNChangeMonitoring)? = nil) {
-        self.reader = reader
-        self.monitor = monitor ?? SystemConfigurationVPNMonitor()
     }
 
     func start() {
@@ -61,6 +68,9 @@ final class VPNStatusService: ObservableObject {
             guard !Task.isCancelled, let self, self.isMonitoring,
                   self.generation == expectedGeneration else { return }
             if self.status != value { self.status = value }
+            if !self.alertsSuspended, let disconnected = self.disconnectAlert.observe(value) {
+                self.onDisconnectAlert?(disconnected)
+            }
             self.isRefreshing = false
             self.refreshTask = nil
             if self.needsRefresh {
@@ -78,7 +88,36 @@ final class VPNStatusService: ObservableObject {
         refreshTask = nil
         if isRefreshing { isRefreshing = false }
         needsRefresh = false
+        disconnectAlert.reset()
     }
 
-    deinit { refreshTask?.cancel() }
+    func setDisconnectAlertProfile(_ profileID: String?) {
+        guard disconnectAlert.profileID != profileID else { return }
+        disconnectAlert = VPNDisconnectAlertGate(profileID: profileID)
+        if profileID != nil { refresh() }
+    }
+
+    func suspendDisconnectAlerts() {
+        wakeTask?.cancel()
+        wakeTask = nil
+        alertsSuspended = true
+        disconnectAlert.reset()
+    }
+
+    func resumeDisconnectAlertsAfterWake() {
+        suspendDisconnectAlerts()
+        wakeTask = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(4)) }
+            catch { return }
+            guard let self, !Task.isCancelled else { return }
+            self.wakeTask = nil
+            self.alertsSuspended = false
+            self.refresh()
+        }
+    }
+
+    deinit {
+        refreshTask?.cancel()
+        wakeTask?.cancel()
+    }
 }

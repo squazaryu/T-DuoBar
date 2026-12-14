@@ -6,14 +6,26 @@ struct AccessoryBattery: Identifiable, Equatable, Sendable {
     var levels: [String: Int]
     var bluetoothAddress: String? = nil
     var deviceMinorType: String? = nil
+    var isCharging: Bool? = nil
+
+    enum ChargeIndicator: Equatable {
+        case unavailable, normal, low, charging
+    }
 
     var percentage: Int? {
         let earbuds = [levels["left"], levels["right"]].compactMap { $0 }
         return earbuds.min() ?? levels["main"] ?? levels["case"]
     }
 
+    var chargeIndicator: ChargeIndicator {
+        if isCharging == true { return .charging }
+        guard let percentage else { return .unavailable }
+        return percentage < 20 ? .low : .normal
+    }
+
     var symbol: String {
         let name = name.lowercased()
+        if name.contains("mx master") { return "computermouse" }
         switch deviceMinorType?.lowercased() {
         case "headset", "headphones": return headphoneSymbol
         case "mouse": return "computermouse"
@@ -37,6 +49,17 @@ struct AccessoryBattery: Identifiable, Equatable, Sendable {
 }
 
 enum AccessoryBatteryParser {
+    static func chargingState(_ value: Any?) -> Bool? {
+        if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() {
+            return number.boolValue
+        }
+        switch (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "yes", "true", "charging": return true
+        case "no", "false", "not charging", "discharging", "charged": return false
+        default: return nil
+        }
+    }
+
     static func percentage(_ value: Any?) -> Int? {
         if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { return nil }
         let number: Int?
@@ -48,6 +71,9 @@ enum AccessoryBatteryParser {
 
     static func normalizedAddress(_ address: String?) -> String? {
         guard let address else { return nil }
+        if address.utf8.count == 12, address.allSatisfy(\.isHexDigit) {
+            return address.lowercased()
+        }
         let octets = address.split(omittingEmptySubsequences: false, whereSeparator: { $0 == ":" || $0 == "-" })
         guard octets.count == 6,
               octets.allSatisfy({ $0.utf8.count == 2 && $0.allSatisfy(\.isHexDigit) }) else { return nil }
@@ -71,7 +97,8 @@ enum AccessoryBatteryParser {
                     }
                     let address = fields["device_address"] as? String
                     found.append(AccessoryBattery(id: address ?? name, name: name, levels: levels,
-                        bluetoothAddress: normalizedAddress(address), deviceMinorType: fields["device_minorType"] as? String))
+                        bluetoothAddress: normalizedAddress(address), deviceMinorType: fields["device_minorType"] as? String,
+                        isCharging: chargingState(fields["device_isCharging"])))
                 }
             }
         }

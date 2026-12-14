@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menuBarController: MenuBarController?
     private var desktopIndicatorController: DesktopIndicatorController?
     private var wakeObserver: NSObjectProtocol?
+    private var sleepObserver: NSObjectProtocol?
 
     #if DEBUG
     private var marketingCaptureObserver: NSObjectProtocol?
@@ -108,12 +109,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         #endif
 
+        sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willSleepNotification,
+            object: nil,
+            queue: .main
+        ) { [weak statusStore] _ in
+            Task { @MainActor in statusStore?.vpnStatusService.suspendDisconnectAlerts() }
+        }
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
             object: nil,
             queue: .main
         ) { [weak statusStore] _ in
             Task { @MainActor in
+                statusStore?.vpnStatusService.resumeDisconnectAlertsAfterWake()
                 statusStore?.refresh()
                 HomebrewUpdateService.shared.checkIfDue()
             }
@@ -122,6 +131,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func previewPopover() {
         menuBarController?.previewPopover()
+    }
+
+    func previewLowBatteryAlert() {
+        menuBarController?.previewLowBatteryAlert()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -145,6 +158,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let wakeObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
             self.wakeObserver = nil
+        }
+        if let sleepObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(sleepObserver)
+            self.sleepObserver = nil
         }
         menuBarController?.invalidate()
         menuBarController = nil

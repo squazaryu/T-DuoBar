@@ -23,6 +23,7 @@ struct StatusPopoverView: View {
     @AppStorage(PreferenceKeys.readableMenuText) private var readableText = false
     @AppStorage(PreferenceKeys.networkDiagnostics) private var showDiagnostics = false
     @AppStorage(PreferenceKeys.showNetworkTraffic) private var showNetworkTraffic = false
+    @AppStorage(PreferenceKeys.showNetworkHistory) private var showNetworkHistory = false
     @ObservedObject private var diagnostics: NetworkDiagnosticsService
     @State private var contentHeight: CGFloat = 316
     private let onHeightChange: (CGFloat) -> Void
@@ -208,10 +209,9 @@ struct StatusPopoverView: View {
             if let toggle = wifiPowerToggle {
                 HStack { Text(localized("Wi-Fi power")); Spacer(); toggle }
             }
-            if statusStore.status.network.transport == .wifi, statusStore.status.network.isConnected {
-                StatusDetailLine(title: "Signal", value: statusStore.status.network.rssi.map { "\($0) dBm" })
-                StatusDetailLine(title: "Band", value: statusStore.status.network.wifiBand)
-                StatusDetailLine(title: "Channel", value: statusStore.status.network.wifiChannel.map(String.init))
+            let network = statusStore.status.network
+            if network.transport == .wifi, network.isConnected {
+                WiFiLinkSection(network: network, menuIsVisible: statusStore.isPopoverVisible)
             }
             if statusStore.status.network.isConnected {
                 HStack {
@@ -233,6 +233,10 @@ struct StatusPopoverView: View {
             if showDiagnostics {
                 Divider()
                 NetworkDiagnosticsSection(service: diagnostics, network: statusStore.status.network)
+            }
+            if showNetworkHistory {
+                Divider()
+                NetworkConnectionHistorySection(history: statusStore.networkHistory)
             }
             Divider()
             NearbyWiFiSection(store: statusStore) {

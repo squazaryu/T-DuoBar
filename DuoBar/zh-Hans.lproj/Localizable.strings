@@ -122,12 +122,13 @@
 "Low battery" = "电池电量低";
 "Battery threshold" = "电量阈值";
 "Notification sound" = "通知声音";
-"One alert when battery crosses the threshold." = "电量低于阈值时提醒一次。";
+"Shows a 10-second pop-up by the menu bar icon when the battery reaches the threshold." = "电量达到阈值时，菜单栏图标旁会显示 10 秒的提示。";
+"Preview low battery alert" = "预览低电量提醒";
 "Notification Settings…" = "通知设置…";
 "Allow DuoBar notifications in System Settings." = "请在系统设置中允许 DuoBar 通知。";
 "Unable to enable notifications" = "无法启用通知";
-"Unable to deliver battery notification" = "无法发送电池通知";
-"Estimated %d minutes of battery remaining" = "预计电池剩余 %d 分钟";
+"Low battery notification title" = "电量低";
+"≈%d min left" = "约剩 %d 分钟";
 "Power source" = "电源";
 "Adapter power" = "适配器功率";
 "Charge limit" = "充电上限";
@@ -328,3 +329,25 @@
 "Indicator size" = "指示器大小";
 "Medium" = "中";
 "Drag the indicator to move it." = "拖动指示器即可移动。";
+
+// Wi-Fi link, network history and VPN notifications
+"Show recent network changes" = "顯示最近的網路變化";
+"Keeps the last eight changes until T-DuoBar quits." = "結束 T‑DuoBar 前保留最近八筆變化。";
+"Recent network changes" = "最近的網路變化";
+"No changes recorded yet." = "尚無變化記錄。";
+"Connected via Wi-Fi" = "已透過 Wi‑Fi 連線";
+"Connected via Ethernet" = "已透過乙太網路連線";
+"Network connection lost" = "網路連線已中斷";
+"Switched Wi-Fi network" = "已切換 Wi‑Fi 網路";
+"Switched Wi-Fi access point" = "已切換 Wi‑Fi 存取點";
+"Wi-Fi link speed" = "Wi‑Fi 連線速率";
+"%d Mbps" = "%d Mbps";
+"%d · %d MHz" = "%d · %d MHz";
+"Reported Wi-Fi transmit rate between your Mac and the access point." = "macOS 回報的從 Mac 到存取點的 Wi‑Fi 傳輸速率。";
+"VPN disconnect alert" = "VPN 中斷提醒";
+"VPN profile" = "VPN 設定描述檔";
+"Selected VPN profile unavailable" = "所選 VPN 設定描述檔無法使用";
+"Notify when the selected VPN disconnects, including with the menu closed." = "所選 VPN 中斷時發送提醒，即使選單已關閉。";
+"VPN disconnected alert" = "VPN 已中斷";
+"VPN profile %@ disconnected." = "VPN 設定描述檔「%@」已中斷。";
+"Unable to deliver VPN notification" = "無法傳送 VPN 通知";
