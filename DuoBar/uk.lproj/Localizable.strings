@@ -122,12 +122,13 @@
 "Low battery" = "Низький заряд батареї";
 "Battery threshold" = "Поріг заряду";
 "Notification sound" = "Звук сповіщення";
-"One alert when battery crosses the threshold." = "Один сигнал при перетині порога заряду.";
+"Shows a 10-second pop-up by the menu bar icon when the battery reaches the threshold." = "Коли заряд досягає порога, біля іконки в рядку меню на 10 секунд з’являється підказка.";
+"Preview low battery alert" = "Показати приклад";
 "Notification Settings…" = "Налаштування сповіщень…";
 "Allow DuoBar notifications in System Settings." = "Дозвольте сповіщення DuoBar у системних налаштуваннях.";
 "Unable to enable notifications" = "Не вдалося ввімкнути сповіщення";
-"Unable to deliver battery notification" = "Не вдалося надіслати сповіщення про заряд";
-"Estimated %d minutes of battery remaining" = "Приблизно %d хв. роботи від батареї";
+"Low battery notification title" = "Низький заряд";
+"≈%d min left" = "≈%d хв залишилось";
 "Power source" = "Живлення";
 "Adapter power" = "Потужність адаптера";
 "Charge limit" = "Ліміт заряду";
@@ -328,3 +329,25 @@
 "Indicator size" = "Розмір індикатора";
 "Medium" = "Середній";
 "Drag the indicator to move it." = "Перетягніть індикатор, щоб перемістити його.";
+
+// Wi-Fi link, network history and VPN notifications
+"Show recent network changes" = "Letzte Netzwerkänderungen anzeigen";
+"Keeps the last eight changes until T-DuoBar quits." = "Speichert die letzten acht Änderungen bis zum Beenden von T‑DuoBar.";
+"Recent network changes" = "Letzte Netzwerkänderungen";
+"No changes recorded yet." = "Bisher keine Änderungen erfasst.";
+"Connected via Wi-Fi" = "Über WLAN verbunden";
+"Connected via Ethernet" = "Über Ethernet verbunden";
+"Network connection lost" = "Netzwerkverbindung getrennt";
+"Switched Wi-Fi network" = "WLAN gewechselt";
+"Switched Wi-Fi access point" = "WLAN-Zugangspunkt gewechselt";
+"Wi-Fi link speed" = "WLAN-Verbindungsrate";
+"%d Mbps" = "%d Mbit/s";
+"%d · %d MHz" = "%d · %d MHz";
+"Reported Wi-Fi transmit rate between your Mac and the access point." = "Von macOS gemeldete WLAN-Senderate vom Mac zum Zugangspunkt.";
+"VPN disconnect alert" = "Hinweis bei VPN-Trennung";
+"VPN profile" = "VPN-Profil";
+"Selected VPN profile unavailable" = "Ausgewähltes VPN-Profil nicht verfügbar";
+"Notify when the selected VPN disconnects, including with the menu closed." = "Meldet eine Trennung des ausgewählten VPNs auch bei geschlossenem Menü.";
+"VPN disconnected alert" = "VPN getrennt";
+"VPN profile %@ disconnected." = "VPN-Profil „%@“ wurde getrennt.";
+"Unable to deliver VPN notification" = "VPN-Mitteilung konnte nicht zugestellt werden";

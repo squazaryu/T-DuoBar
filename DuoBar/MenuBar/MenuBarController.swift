@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 @MainActor
@@ -8,6 +9,10 @@ final class MenuBarController: NSObject {
     private let statusItem: NSStatusItem
     private let popover = NSPopover()
     private var glassPanel: GlassPopoverPanel?
+    private var lowBatteryAlertPanel: LowBatteryAlertPanel?
+    private var lowBatteryObserver: AnyCancellable?
+    private var lowBatteryGate = LowBatteryAlertGate()
+    private var lowBatteryAlertPending = false
     private var popoverContentController: NSViewController?
     private var popoverContentHeight: CGFloat = 316
     private var popoverContentWidth: CGFloat = 304
@@ -50,7 +55,10 @@ final class MenuBarController: NSObject {
         observeApplicationActivity()
         observeAccessibilityDisplayOptions()
         observeScreenActivity()
+        observeLowBattery()
         updateVolumeScrollMonitor()
+        updateNetworkHistory()
+        updateVPNMonitoring()
     }
 
     private func configureStatusItem() {
@@ -210,7 +218,12 @@ final class MenuBarController: NSObject {
     }
 
     private func showPopover(relativeTo anchor: NSView? = nil) {
-        guard !isMenuShown, let button = anchor ?? statusItem.button, let contentController = popoverContentController else { return }
+        guard screensAreAwake else {
+            perform(hoverInteraction.popoverClosedExternally())
+            return
+        }
+        guard !isMenuShown, let button = anchor ?? statusItem.button,
+              let contentController = popoverContentController else { return }
 
         updatePopoverBehavior()
         updatePopoverAppearance()
@@ -230,6 +243,7 @@ final class MenuBarController: NSObject {
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
         }
+        repositionLowBatteryAlert()
         // Let the accessory app finish activating and the popover become key
         // before asking CoreLocation to present its native authorization UI.
         DispatchQueue.main.async { [weak self] in
@@ -242,6 +256,52 @@ final class MenuBarController: NSObject {
     func previewPopover(relativeTo anchor: NSView? = nil) {
         guard !isInvalidated, !isMenuShown else { return }
         perform(hoverInteraction.statusItemClicked(), anchor: anchor)
+    }
+
+    func previewLowBatteryAlert() {
+        guard !isInvalidated, screensAreAwake else { return }
+        let threshold = LowBatteryAlertGate.validatedThreshold(defaults.integer(forKey: PreferenceKeys.lowBatteryNotificationThreshold))
+        showLowBatteryAlert(percentage: threshold, minutes: 38, sound: false)
+    }
+
+    private func observeLowBattery() {
+        lowBatteryObserver = statusStore.$status.map(\.battery).removeDuplicates().sink { [weak self] battery in
+            self?.updateLowBatteryAlert(battery)
+        }
+    }
+
+    private func updateLowBatteryAlert(_ battery: BatteryStatus) {
+        guard !isInvalidated else { return }
+        let enabled = defaults.bool(forKey: PreferenceKeys.lowBatteryNotificationEnabled)
+        let threshold = LowBatteryAlertGate.validatedThreshold(defaults.integer(forKey: PreferenceKeys.lowBatteryNotificationThreshold))
+        let crossedThreshold = lowBatteryGate.shouldAlert(battery: battery, threshold: threshold, enabled: enabled)
+        if !enabled {
+            lowBatteryAlertPending = false
+            lowBatteryAlertPanel?.dismiss()
+            return
+        }
+        if battery.isPluggedIn { lowBatteryAlertPending = false }
+        guard battery.isAvailable, !battery.isPluggedIn, let percentage = battery.percentage else { return }
+        if percentage > threshold { lowBatteryAlertPending = false }
+        guard crossedThreshold || lowBatteryAlertPending else { return }
+        lowBatteryAlertPending = !screensAreAwake
+        if screensAreAwake {
+            showLowBatteryAlert(percentage: percentage, minutes: battery.remainingTimeMinutes,
+                sound: defaults.bool(forKey: PreferenceKeys.lowBatteryNotificationSound))
+        }
+    }
+
+    private var lowBatteryAnchor: NSView? { statusItem.isVisible ? statusItem.button : nil }
+
+    private func showLowBatteryAlert(percentage: Int, minutes: Int?, sound: Bool) {
+        let panel = lowBatteryAlertPanel ?? LowBatteryAlertPanel()
+        lowBatteryAlertPanel = panel
+        panel.show(percentage: percentage, minutes: minutes, relativeTo: lowBatteryAnchor, avoiding: menuWindow, sound: sound)
+    }
+
+    private func repositionLowBatteryAlert() {
+        guard let panel = lowBatteryAlertPanel, panel.isVisible else { return }
+        panel.reposition(relativeTo: lowBatteryAnchor, avoiding: menuWindow)
     }
 
     private var usesGlassPanel: Bool {
@@ -327,6 +387,7 @@ final class MenuBarController: NSObject {
                 }
                 self.perform(commands)
                 self.updateAccessoryPolling()
+                self.updateNetworkHistory()
                 self.updateVPNMonitoring()
                 if !self.defaults.bool(forKey: PreferenceKeys.networkDiagnostics),
                    self.statusStore.networkDiagnostics.isRunning || self.statusStore.networkDiagnostics.result != nil {
@@ -337,6 +398,7 @@ final class MenuBarController: NSObject {
                     self.statusStore.networkTraffic.setDisplayedInterface(nil)
                 }
                 self.updateVolumeScrollMonitor()
+                self.updateLowBatteryAlert(self.statusStore.status.battery)
                 let language = self.defaults.string(forKey: PreferenceKeys.language) ?? AppLanguage.system.rawValue
                 if language != self.lastLanguageRaw {
                     self.lastLanguageRaw = language
@@ -434,10 +496,21 @@ final class MenuBarController: NSObject {
             center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     guard let self, !self.isInvalidated else { return }
-                    self.screensAreAwake = awake
-                    self.statusStore.setPopoverVisible(awake && self.isPopoverVisible)
+                    self.setScreensAwake(awake)
                 }
             }
+        }
+    }
+
+    func setScreensAwake(_ awake: Bool) {
+        guard !isInvalidated, screensAreAwake != awake else { return }
+        screensAreAwake = awake
+        if !awake {
+            statusStore.setPopoverVisible(false)
+            closePopoverFromContent()
+            lowBatteryAlertPanel?.dismiss()
+        } else if lowBatteryAlertPending {
+            updateLowBatteryAlert(statusStore.status.battery)
         }
     }
 
@@ -463,11 +536,15 @@ final class MenuBarController: NSObject {
 
     private func updateVPNMonitoring() {
         let enabled = defaults.object(forKey: PreferenceKeys.showVPN) as? Bool ?? true
-        if !isInvalidated && isPopoverVisible && enabled {
-            statusStore.vpnStatusService.start()
-        } else {
-            statusStore.vpnStatusService.stop()
-        }
+        let profile = defaults.string(forKey: PreferenceKeys.vpnDisconnectNotificationProfile) ?? ""
+        let service = statusStore.vpnStatusService
+        service.setDisconnectAlertProfile(isInvalidated || profile.isEmpty ? nil : profile)
+        if !isInvalidated && ((isPopoverVisible && enabled) || !profile.isEmpty) { service.start() }
+        else { service.stop() }
+    }
+
+    private func updateNetworkHistory() {
+        statusStore.setNetworkHistoryEnabled(!isInvalidated && defaults.bool(forKey: PreferenceKeys.showNetworkHistory))
     }
 
     #if DEBUG
@@ -521,12 +598,17 @@ final class MenuBarController: NSObject {
     func invalidate() {
         guard !isInvalidated else { return }
         isInvalidated = true
+        lowBatteryObserver?.cancel()
+        lowBatteryObserver = nil
+        lowBatteryAlertPanel?.dismiss()
+        lowBatteryAlertPanel = nil
         if let statusItemMouseMonitor { NSEvent.removeMonitor(statusItemMouseMonitor) }
         statusItemMouseMonitor = nil
         updateVolumeScrollMonitor()
         isPopoverVisible = false
         statusStore.accessoryBatteryService.stop()
-        statusStore.vpnStatusService.stop()
+        updateVPNMonitoring()
+        updateNetworkHistory()
         statusStore.nearbyWiFiController.setMenuVisible(false)
         statusStore.networkDiagnostics.cancel()
         statusStore.setPopoverVisible(false)
@@ -607,6 +689,7 @@ extension MenuBarController {
         updateVPNMonitoring()
         statusStore.accessoryBatteryService.stop()
         perform(hoverInteraction.popoverClosedExternally())
+        repositionLowBatteryAlert()
     }
 }
 

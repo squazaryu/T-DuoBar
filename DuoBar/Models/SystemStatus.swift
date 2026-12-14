@@ -74,6 +74,8 @@ struct NetworkStatus: Equatable, Sendable {
     var rssi: Int?
     var wifiChannel: Int? = nil
     var wifiBand: String? = nil
+    var wifiChannelWidthMHz: Int? = nil
+    var wifiBSSID: String? = nil
     var localIPAddress: String? = nil
     var ssidAuthorization: SSIDAuthorizationState = .notDetermined
     var isExpensive = false

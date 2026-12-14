@@ -130,7 +130,8 @@ private struct AccessoryBatteryRow: View {
                     .foregroundStyle(percentageLabel == nil ? typography.secondary : AnyShapeStyle(.primary))
                     .fixedSize()
                     .frame(minWidth: typography.size(32), alignment: .trailing)
-                AccessoryBatteryGauge(percentage: accessory.percentage)
+                AccessoryBatteryGauge(percentage: accessory.percentage, indicator: accessory.chargeIndicator)
+                    .help(accessory.isCharging == true ? localized("Charging") : "")
             }
             .fixedSize()
         }
@@ -150,17 +151,19 @@ private struct AccessoryBatteryRow: View {
 
     private var accessibilityValue: String {
         let charge = percentageLabel ?? localized("Battery reading unavailable")
-        return componentSummary.isEmpty ? charge : charge + " · " + componentSummary
+        let charging = accessory.isCharging == true ? localized("Charging") : ""
+        return [charge, charging, componentSummary].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
 private struct AccessoryBatteryGauge: View {
     @Environment(\.menuTypography) private var typography
     let percentage: Int?
+    let indicator: AccessoryBattery.ChargeIndicator
 
     var body: some View {
         let level = percentage ?? 0
-        let color: Color = level < 20 ? .red : .primary
+        let color = tint
         let width = typography.size(18)
         let height = typography.size(10)
         HStack(spacing: 1) {
@@ -175,7 +178,15 @@ private struct AccessoryBatteryGauge: View {
                 }
             Capsule().fill(color.opacity(0.6)).frame(width: 1.5, height: typography.size(4))
         }
-        .opacity(percentage == nil ? 0 : 1)
+        .opacity(indicator == .unavailable ? 0 : 1)
         .accessibilityHidden(true)
+    }
+
+    private var tint: Color {
+        switch indicator {
+        case .charging: .green
+        case .low: .red
+        case .normal, .unavailable: .primary
+        }
     }
 }

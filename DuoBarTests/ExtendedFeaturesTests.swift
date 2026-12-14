@@ -48,20 +48,28 @@ final class ExtendedFeaturesTests: XCTestCase {
         ]]
         let devices = try AccessoryBatteryParser.parse(JSONSerialization.data(withJSONObject: report))
         let mouseAddress = try XCTUnwrap(AccessoryBatteryParser.normalizedAddress("01-23-45-67-89-ab"))
-        let readings = AccessoryBatteryFallbacks.fillMissingLevels(devices, readHID: { requested in
-            XCTAssertEqual(requested, [mouseAddress, "0123456789ad"])
-            return [mouseAddress: 89]
+        let readings = AccessoryBatteryFallbacks.fillMissingReadings(devices, readHID: { requested in
+            XCTAssertEqual(requested, [mouseAddress, "0123456789ac", "0123456789ad"])
+            return [mouseAddress: .init(percentage: 89, isCharging: false)]
         }, readPowerSources: {
-            ["nothing headphone (1)": 45, "office mouse": 12, "airpods pro": 99, "shared": 30, "disconnected": 73]
+            ["nothing headphone (1)": .init(percentage: 45, isCharging: true),
+             "office mouse": .init(percentage: 12, isCharging: true),
+             "airpods pro": .init(percentage: 99, isCharging: nil),
+             "shared": .init(percentage: 30, isCharging: true),
+             "disconnected": .init(percentage: 73, isCharging: false)]
         })
         XCTAssertEqual(readings.map(\.id), devices.map(\.id))
         XCTAssertEqual(readings.first { $0.name == "Office Mouse" }?.percentage, 89)
         XCTAssertEqual(readings.first { $0.name == "Office Mouse" }?.symbol, "computermouse")
         XCTAssertEqual(readings.first { $0.name == "Nothing Headphone (1)" }?.percentage, 45)
+        XCTAssertEqual(readings.first { $0.name == "Nothing Headphone (1)" }?.chargeIndicator, .charging)
+        XCTAssertEqual(readings.first { $0.name == "Office Mouse" }?.isCharging, false)
         XCTAssertEqual(readings.first { $0.name == "AirPods Pro" }?.percentage, 0)
         XCTAssertEqual(readings.first { $0.name == "Shared" }?.percentage, 40)
         XCTAssertNil(readings.first { $0.name == "shared" }?.percentage)
+        XCTAssertNil(readings.first { $0.name == "Shared" }?.isCharging)
         XCTAssertNil(AccessoryBatteryParser.normalizedAddress("01-23-45-67-89"))
+        XCTAssertEqual(AccessoryBatteryParser.normalizedAddress("0123456789AB"), mouseAddress)
     }
 
     func testAccessoryPowerSnapshotRejectsMissingAndAmbiguousReadings() {
@@ -75,20 +83,44 @@ final class ExtendedFeaturesTests: XCTestCase {
          -Unknown (id=128)\t101%; discharging present: true
          -Duplicate (id=129)\t10%; discharging present: true
          -duplicate (id=130)\t(no estimate) present: true
+         -Charging phone (id=131)\t18%; charging; 0:30 remaining present: true
+         -Charging mouse (id=132)\tfinishing charge present: true
+         -Connected keyboard (id=133)\t20%; AC attached; not charging present: true
         """
-        let levels = AccessoryBatteryFallbacks.powerLevels(in: Data(report.utf8), excluding: ["InternalBattery-0"])
-        XCTAssertEqual(levels, ["nothing headphone (1)": 45, "clavier": 0, "bluetooth speaker": 100])
+        let readings = AccessoryBatteryFallbacks.powerReadings(in: Data(report.utf8), excluding: ["InternalBattery-0"])
+        XCTAssertEqual(readings.compactMapValues(\.percentage), ["nothing headphone (1)": 45, "clavier": 0,
+            "bluetooth speaker": 100, "charging phone": 18, "connected keyboard": 20])
+        XCTAssertEqual(readings["charging phone"]?.isCharging, true)
+        XCTAssertEqual(readings["charging mouse"]?.isCharging, true)
+        XCTAssertEqual(readings["connected keyboard"]?.isCharging, false)
+        XCTAssertEqual(readings["bluetooth speaker"]?.isCharging, false)
+        XCTAssertNil(readings["duplicate"])
     }
 
     func testAccessoryFallbacksSkipPowerUtilityWhenHIDCompletesReadings() {
         let address = "0123456789ab"
         let mouse = AccessoryBattery(id: address, name: "Custom name", levels: [:],
             bluetoothAddress: address, deviceMinorType: "Mouse")
-        let items = AccessoryBatteryFallbacks.fillMissingLevels([mouse], readHID: { _ in [address: 75] }, readPowerSources: {
+        let items = AccessoryBatteryFallbacks.fillMissingReadings([mouse], readHID: {
+            _ in [address: .init(percentage: 75, isCharging: true)]
+        }, readPowerSources: {
             XCTFail("No additional report is needed when the address-based read is complete")
             return [:]
         })
         XCTAssertEqual(items.first?.percentage, 75)
+    }
+
+    func testMXMasterUsesMouseIconAndChargingTakesPrecedenceOverLowCharge() throws {
+        let report = ["device_connected": [["MX Master 4": [
+            "device_minorType": "Headset", "device_batteryLevelMain": "19%", "device_isCharging": "yes"
+        ]]]]
+        var mouse = try XCTUnwrap(AccessoryBatteryParser.parse(JSONSerialization.data(withJSONObject: report)).first)
+        XCTAssertEqual(mouse.symbol, "computermouse")
+        XCTAssertEqual(mouse.chargeIndicator, .charging)
+        mouse.isCharging = nil
+        XCTAssertEqual(mouse.chargeIndicator, .low)
+        mouse.levels["main"] = 20
+        XCTAssertEqual(mouse.chargeIndicator, .normal)
     }
 
     func testAlertCrossingDoesNotRepeatAroundThreshold() {

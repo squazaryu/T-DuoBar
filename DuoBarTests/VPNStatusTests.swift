@@ -72,6 +72,21 @@ final class VPNStatusTests: XCTestCase {
         XCTAssertEqual(VPNStatus(connections: [connecting] + disconnected.connections).state, .connecting)
     }
 
+    func testDisconnectAlertOnlyFiresOnceForSelectedObservedConnection() {
+        var gate = VPNDisconnectAlertGate(profileID: "vpn")
+        XCTAssertNil(gate.observe(disconnected))
+        XCTAssertNil(gate.observe(connected))
+        let other = VPNConnection(id: "another", name: "Other VPN", state: .disconnected, interfaceName: nil)
+        XCTAssertNil(gate.observe(VPNStatus(connections: connected.connections + [other])))
+        let closing = VPNConnection(id: "vpn", name: "Selected VPN", state: .disconnecting, interfaceName: nil)
+        XCTAssertNil(gate.observe(VPNStatus(connections: [closing])))
+        XCTAssertEqual(gate.observe(disconnected)?.id, "vpn")
+        XCTAssertNil(gate.observe(disconnected))
+        XCTAssertNil(gate.observe(connected))
+        XCTAssertNil(gate.observe(.unavailable))
+        XCTAssertNil(gate.observe(disconnected))
+    }
+
     @MainActor
     func testChangesCoalesceWhileAReadIsRunning() async throws {
         let reads = PendingVPNReads()
@@ -240,6 +255,45 @@ final class VPNStatusTests: XCTestCase {
         XCTAssertGreaterThan(host.fittingSize.height, 40)
         XCTAssertFalse(service.isMonitoring)
         XCTAssertEqual(monitor.starts, 0)
+    }
+
+    @MainActor
+    func testSelectedAlertKeepsVPNMonitorActiveWithMenuClosedAndStopsWhenDisabled() async throws {
+        let suite = "VPNAlertTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(false, forKey: PreferenceKeys.showVPN)
+        defaults.set("vpn", forKey: PreferenceKeys.vpnDisconnectNotificationProfile)
+        let reads = PendingVPNReads()
+        let service = VPNStatusService(reader: { await reads.read() }, monitor: TestVPNChangeMonitor())
+        var alerts: [String] = []
+        service.onDisconnectAlert = { alerts.append($0.id) }
+        let store = SystemStatusStore(startServices: false, vpnStatusService: service)
+        let controller = MenuBarController(statusStore: store, defaults: defaults)
+        defer { controller.invalidate(); Task { await reads.finish() } }
+        XCTAssertTrue(service.isMonitoring)
+        try await waitUntil { await reads.count == 1 }
+        await reads.complete(1, with: connected)
+        try await waitUntil { service.status == self.connected }
+        controller.popoverWillClose(Notification(name: NSPopover.willCloseNotification))
+        XCTAssertTrue(service.isMonitoring)
+        service.refresh()
+        try await waitUntil { await reads.count == 2 }
+        await reads.complete(2, with: disconnected)
+        try await waitUntil { alerts == ["vpn"] }
+        service.refresh()
+        try await waitUntil { await reads.count == 3 }
+        await reads.complete(3, with: connected)
+        try await waitUntil { service.status == self.connected }
+        service.suspendDisconnectAlerts()
+        service.refresh()
+        try await waitUntil { await reads.count == 4 }
+        await reads.complete(4, with: disconnected)
+        try await waitUntil { service.status == self.disconnected }
+        XCTAssertEqual(alerts, ["vpn"])
+        defaults.removeObject(forKey: PreferenceKeys.vpnDisconnectNotificationProfile)
+        NotificationCenter.default.post(name: UserDefaults.didChangeNotification, object: defaults)
+        try await waitUntil { !service.isMonitoring }
     }
 
     @MainActor

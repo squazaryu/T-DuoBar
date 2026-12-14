@@ -122,12 +122,13 @@
 "Low battery" = "Niedriger Batteriestand";
 "Battery threshold" = "Batterieschwelle";
 "Notification sound" = "Mitteilungston";
-"One alert when battery crosses the threshold." = "Eine Mitteilung, wenn der Batteriestand die Schwelle unterschreitet.";
+"Shows a 10-second pop-up by the menu bar icon when the battery reaches the threshold." = "Zeigt beim Erreichen der Schwelle für 10 Sekunden einen Hinweis am Menüleistensymbol.";
+"Preview low battery alert" = "Batteriehinweis ansehen";
 "Notification Settings…" = "Mitteilungseinstellungen …";
 "Allow DuoBar notifications in System Settings." = "Erlaube Mitteilungen von DuoBar in den Systemeinstellungen.";
 "Unable to enable notifications" = "Mitteilungen konnten nicht aktiviert werden";
-"Unable to deliver battery notification" = "Batteriemitteilung konnte nicht zugestellt werden";
-"Estimated %d minutes of battery remaining" = "Geschätzte Restlaufzeit der Batterie: %d Minuten";
+"Low battery notification title" = "Akku fast leer";
+"≈%d min left" = "≈%d Min. übrig";
 "Power source" = "Stromquelle";
 "Adapter power" = "Netzteilleistung";
 "Charge limit" = "Ladelimit";
@@ -330,3 +331,25 @@
 "Indicator size" = "Größe der Anzeige";
 "Medium" = "Mittel";
 "Drag the indicator to move it." = "Ziehen Sie die Anzeige an die gewünschte Stelle.";
+
+// Wi-Fi link, network history and VPN notifications
+"Show recent network changes" = "显示最近的网络变化";
+"Keeps the last eight changes until T-DuoBar quits." = "退出 T‑DuoBar 前保留最近八条变化。";
+"Recent network changes" = "最近的网络变化";
+"No changes recorded yet." = "尚无变化记录。";
+"Connected via Wi-Fi" = "已通过 Wi‑Fi 连接";
+"Connected via Ethernet" = "已通过以太网连接";
+"Network connection lost" = "网络连接已断开";
+"Switched Wi-Fi network" = "已切换 Wi‑Fi 网络";
+"Switched Wi-Fi access point" = "已切换 Wi‑Fi 接入点";
+"Wi-Fi link speed" = "Wi‑Fi 链路速率";
+"%d Mbps" = "%d Mbps";
+"%d · %d MHz" = "%d · %d MHz";
+"Reported Wi-Fi transmit rate between your Mac and the access point." = "macOS 报告的从 Mac 到接入点的 Wi‑Fi 传输速率。";
+"VPN disconnect alert" = "VPN 断开提醒";
+"VPN profile" = "VPN 配置";
+"Selected VPN profile unavailable" = "所选 VPN 配置不可用";
+"Notify when the selected VPN disconnects, including with the menu closed." = "所选 VPN 断开时发送提醒，即使菜单已关闭。";
+"VPN disconnected alert" = "VPN 已断开";
+"VPN profile %@ disconnected." = "VPN 配置“%@”已断开。";
+"Unable to deliver VPN notification" = "无法发送 VPN 通知";

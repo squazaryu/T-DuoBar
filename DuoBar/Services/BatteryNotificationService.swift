@@ -6,7 +6,6 @@ import UserNotifications
 final class BatteryNotificationService: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
     static let shared = BatteryNotificationService()
     @Published private(set) var permissionMessage: String?
-    private var gate = LowBatteryAlertGate()
 
     override init() {
         super.init()
@@ -24,21 +23,18 @@ final class BatteryNotificationService: NSObject, ObservableObject, UNUserNotifi
         }
     }
 
-    func update(_ battery: BatteryStatus, defaults: UserDefaults = .standard) {
-        let enabled = defaults.bool(forKey: PreferenceKeys.lowBatteryNotificationEnabled)
-        let threshold = defaults.integer(forKey: PreferenceKeys.lowBatteryNotificationThreshold)
-        guard gate.shouldAlert(battery: battery, threshold: threshold, enabled: enabled) else { return }
+    func notifyVPNDisconnected(_ profile: VPNConnection) {
         let content = UNMutableNotificationContent()
-        content.title = localized("Low battery")
-        content.body = localized("battery %d percent", battery.percentage ?? 0)
-        if let minutes = battery.remainingTimeMinutes {
-            content.body += ". " + localized("Estimated %d minutes of battery remaining", minutes)
-        }
-        if defaults.bool(forKey: PreferenceKeys.lowBatteryNotificationSound) { content.sound = .default }
-        let request = UNNotificationRequest(identifier: "duobar.low-battery", content: content, trigger: nil)
+        content.title = localized("VPN disconnected alert")
+        content.body = localized("VPN profile %@ disconnected.", profile.displayName)
+        deliver(content, identifier: "duobar.vpn-disconnected", errorMessage: "Unable to deliver VPN notification")
+    }
+
+    private func deliver(_ content: UNNotificationContent, identifier: String, errorMessage: String) {
+        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request) { error in
             guard error != nil else { return }
-            Task { @MainActor in self.permissionMessage = localized("Unable to deliver battery notification") }
+            Task { @MainActor in self.permissionMessage = localized(errorMessage) }
         }
     }
 
