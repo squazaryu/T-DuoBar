@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="1.16.0"
-BUILD_NUMBER="45"
+VERSION="1.17.0"
+BUILD_NUMBER="46"
 BUILD_DIR="${TMPDIR:-/tmp}/T-DuoBar-Package-DerivedData"
 OUTPUT_DIR="$ROOT_DIR/build/releases/$VERSION"
 DMG="$OUTPUT_DIR/T-DuoBar-$VERSION.dmg"
@@ -18,21 +18,23 @@ trap 'rm -rf "$STAGING_DIR"' EXIT
 
 xcodebuild -quiet -project "$ROOT_DIR/DuoBar.xcodeproj" -scheme DuoBar \
     -configuration Release -destination 'generic/platform=macOS' \
-    -derivedDataPath "$BUILD_DIR" ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO \
+    -derivedDataPath "$BUILD_DIR" ARCHS='arm64' ONLY_ACTIVE_ARCH=NO \
     CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
 APP="$BUILD_DIR/Build/Products/Release/DuoBar.app"
 codesign --verify --deep --strict "$APP"
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" == "$VERSION" ]]
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")" == "$BUILD_NUMBER" ]]
 ARCHITECTURES="$(/usr/bin/lipo -archs "$APP/Contents/MacOS/DuoBar")"
-[[ " $ARCHITECTURES " == *" arm64 "* && " $ARCHITECTURES " == *" x86_64 "* ]]
+[[ "$ARCHITECTURES" == "arm64" ]]
 
 ditto "$APP" "$STAGING_DIR/DuoBar.app"
 codesign --verify --deep --strict "$STAGING_DIR/DuoBar.app"
 ln -s /Applications "$STAGING_DIR/Applications"
 cp "$ROOT_DIR/LICENSE" "$STAGING_DIR/LICENSE.txt"
 cat > "$STAGING_DIR/READ ME FIRST.txt" <<'NOTICE'
-T-DuoBar 1.16.0 — experimental community build
+T-DuoBar 1.17.0 — experimental community build
+
+Requires macOS 14 Sonoma or later on Apple Silicon (arm64). Intel Macs are not supported.
 
 This app has an ad-hoc signature. It is NOT Developer ID signed or Apple notarized.
 This differs from the signed releases of the original DuoBar project.
@@ -54,6 +56,8 @@ Accessory readings depend on macOS/device support. The charge-limit readout is u
 
 Исходники и ограничения / Source and limitations:
 https://github.com/squazaryu/T-DuoBar
+
+Нужны macOS 14 Sonoma или новее и Mac на Apple Silicon (Intel не поддерживается).
 
 Эта сборка не имеет Developer ID и notarization. Сначала завершите DuoBar и сохраните
 предыдущую копию. Перетащите DuoBar.app в Applications и запускайте оттуда.

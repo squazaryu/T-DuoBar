@@ -38,7 +38,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
   -only-testing:DuoBarTests/LocalizationTests test
 ```
 
-Use `arch=x86_64` on an Intel Mac. Charging/discharging estimates need a manual
+Intel Macs are no longer supported (MediaPipe 1.4.0 is arm64-only); use
+`arch=arm64` on Apple Silicon. Charging/discharging estimates need a manual
 check with a real battery and charger; automated cases use simulated states.
 
 ## Local 1.5.0 features
@@ -57,7 +58,7 @@ The full test suite includes hardware-dependent tests that skip when devices or 
 
 ## Experimental DMG packaging
 
-Run `./script/package_dmg.sh`. It builds both arm64 and x86_64, verifies the app signature and version, creates a read-only compressed DMG, verifies the image, and writes SHA256SUMS under `build/releases/1.11.0/`. Existing output is preserved; move it aside before another packaging run.
+Run `./script/package_dmg.sh`. It builds arm64 for Apple Silicon, verifies the app signature and version, creates a read-only compressed DMG, verifies the image, and writes SHA256SUMS under `build/releases/<version>/`. Existing output is preserved; move it aside before another packaging run.
 
 The image includes DuoBar.app, an Applications shortcut, the MIT license, and bilingual installation notes. It does not install anything or replace the currently running app. Packaging uses an ad-hoc signature, not Developer ID or notarization. GitHub publication is a separate step.
 
