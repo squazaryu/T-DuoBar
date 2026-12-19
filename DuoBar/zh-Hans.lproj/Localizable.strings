@@ -351,3 +351,4 @@
 "VPN disconnected alert" = "VPN 已中斷";
 "VPN profile %@ disconnected." = "VPN 設定描述檔「%@」已中斷。";
 "Unable to deliver VPN notification" = "無法傳送 VPN 通知";
+"Face Unlock" = "人脸解锁";

@@ -2,7 +2,10 @@ import AppKit
 import Combine
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
+    /// Owns the face unlock feature: enrollment, stored sample and the
+    /// lock-screen coordinator. Nil while running unit tests.
+    @Published var faceUnlock: FaceUnlockController?
     private let isRunningTests: Bool
     private var instanceLock: ApplicationInstanceLock?
     private var statusStore: SystemStatusStore?
@@ -89,6 +92,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: PreferenceKeys.lastMenuBarReady)
         }
 
+        let faceUnlock = FaceUnlockController()
+        self.faceUnlock = faceUnlock
+        faceUnlock.unlocker.start()
+        // Restoring reads the Keychain; after a rebuild macOS may ask once for
+        // access, so do it after launch has finished rather than inside it.
+        DispatchQueue.main.async { [weak faceUnlock] in
+            faceUnlock?.restoreStoredSample()
+            faceUnlock?.prepareUnlockAccess()
+        }
+
         #if DEBUG
         if MarketingCaptureMode.isEnabled, MarketingCaptureMode.opensPopover {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak menuBarController] in
@@ -163,6 +176,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSWorkspace.shared.notificationCenter.removeObserver(sleepObserver)
             self.sleepObserver = nil
         }
+        faceUnlock?.shutdown()
+        faceUnlock = nil
         menuBarController?.invalidate()
         menuBarController = nil
         desktopIndicatorController?.invalidate()

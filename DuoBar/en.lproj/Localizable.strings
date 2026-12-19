@@ -351,3 +351,4 @@
 "VPN disconnected alert" = "VPN отключён";
 "VPN profile %@ disconnected." = "Профиль VPN «%@» отключён.";
 "Unable to deliver VPN notification" = "Не удалось показать уведомление VPN";
+"Face Unlock" = "Face Unlock";

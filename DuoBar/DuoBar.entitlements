@@ -4,5 +4,12 @@
 <dict>
 	<key>com.apple.security.personal-information.location</key>
 	<true/>
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<!-- Ad-hoc local builds sign each embedded MediaPipe framework with its own
+	     ad-hoc identity; library validation would reject them under the
+	     hardened runtime ("different Team IDs"). -->
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
 </dict>
 </plist>
