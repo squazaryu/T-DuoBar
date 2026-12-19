@@ -351,3 +351,4 @@
 "VPN disconnected alert" = undefined;
 "VPN profile %@ disconnected." = undefined;
 "Unable to deliver VPN notification" = undefined;
+"Face Unlock" = "臉部解鎖";

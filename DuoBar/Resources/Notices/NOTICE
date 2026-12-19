@@ -1,0 +1,12 @@
+OpenCV Zoo SFace, face_recognition_sface_2021dec.onnx
+https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface
+SFace by Yaoyao Zhong. ONNX conversion by Chengrui Wang.
+https://github.com/zhongyy/SFace
+
+Face Lab changes: converted the pretrained ONNX graph to a Core ML neural
+network with fixed batch size one. No retraining. The Swift implementation
+uses the five-point alignment target and RGB input convention of OpenCV's
+FaceRecognizerSF with eye and mouth locations derived from MediaPipe.
+https://github.com/opencv/opencv/blob/4.x/modules/objdetect/src/face_recognize.cpp
+
+Licensed under the Apache License, Version 2.0. See LICENSE in this directory.

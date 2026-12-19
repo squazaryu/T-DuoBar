@@ -38,7 +38,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
   -only-testing:DuoBarTests/LocalizationTests test
 ```
 
-Use `arch=x86_64` on an Intel Mac. Charging/discharging estimates need a manual
+Intel Macs are no longer supported (MediaPipe 1.4.0 is arm64-only); use
+`arch=arm64` on Apple Silicon. Charging/discharging estimates need a manual
 check with a real battery and charger; automated cases use simulated states.
 
 ## Local 1.5.0 features
@@ -57,7 +58,7 @@ The full test suite includes hardware-dependent tests that skip when devices or 
 
 ## Experimental DMG packaging
 
-Run `./script/package_dmg.sh`. It builds both arm64 and x86_64, verifies the app signature and version, creates a read-only compressed DMG, verifies the image, and writes SHA256SUMS under `build/releases/1.11.0/`. Existing output is preserved; move it aside before another packaging run.
+Run `./script/package_dmg.sh`. It builds arm64 for Apple Silicon, verifies the app signature and version, creates a read-only compressed DMG, verifies the image, and writes SHA256SUMS under `build/releases/<version>/`. Existing output is preserved; move it aside before another packaging run.
 
 The image includes DuoBar.app, an Applications shortcut, the MIT license, and bilingual installation notes. It does not install anything or replace the currently running app. Packaging uses an ad-hoc signature, not Developer ID or notarization. GitHub publication is a separate step.
 
@@ -287,3 +288,21 @@ Battery history is always available inside expanded Battery, without an opt-in s
 
 
 Release visual coverage: `MenuReleaseVisualTests` renders both layouts, both themes and every width/readability combination in English, Russian, German and Simplified Chinese. Native header clicks open the actual Battery/Network sections. History is seeded in-memory with charging and sleep gaps; diagnostics use a fake provider. Output is `$TMPDIR/T-DuoBar-ReleaseVisual/`. Narrow battery headers use a percentage fallback instead of ellipsizing numeric estimates; full estimates remain in details/VoiceOver. Chart axis labels use the app locale explicitly and include percent units.
+
+## Face Unlock
+
+Face Lab's local face unlock lives in the app under `DuoBar/FaceUnlock/`:
+
+- `Engine/` — the recognition and unlock engine from Face Lab: capture (`FaceLabCapture`, `ScanPipeline`, `CircularCameraInput`), geometry and the pose library (`FaceGeometry`, `FacePoseLibrary`, `NodLandmarks`), SFace (`FaceEmbedding`), the Vision feature print, natural blink, the reference archive and encrypted stores (`FaceReferenceArchive`, `FaceSampleStore`, `CredentialVault`), the lock-screen coordinator (`UnlockCoordinator`, `LockScreenState`, `KeystrokeInjector`, `LockScreenOverlay`, `UnlockKeyMonitor`, `UnlockShortcut`, `UnlockPolicy`) and the Face Lab theme (`LabArtwork`, `LabControls`, `MeshOverlay`).
+- `FaceUnlockController` — app-side model: enrollment, restoring the stored sample, the lock-screen comparison (`UnlockScanning`) and the camera/Keychain warm-up.
+- `FaceUnlockSettingsView` — the «Разблокировка» page. `App/SettingsView.swift` is the Face Lab-styled settings window: twilight backdrop, capsule tab bar, round cards. `AppDelegate` owns the controller, starts the coordinator and restores the sample after launch.
+
+Requirements and storage:
+
+- macOS 14+, Apple silicon (`EXCLUDED_ARCHS = x86_64`; MediaPipe 1.4.0 xcframework has no Intel slice).
+- MediaPipe 1.4.0 is a Swift package dependency (`MediaPipeTasksVision`), embedded and ad-hoc signed. Local ad-hoc builds need `com.apple.security.cs.disable-library-validation`, otherwise the hardened runtime rejects the differently signed embedded frameworks.
+- Bundle resources: `face_landmarker.task`, `SFace.mlmodelc` in `DuoBar/Resources/`.
+- Data: `~/Library/Application Support/T-DuoBar/FaceUnlock/face-sample.bin` and `unlock-credential.bin` (AES-GCM, 0600); keys in the login Keychain, service `com.mikeli.duobar.unlock` (`face-key-v1`, `session-key-v1`). Preferences: `unlockByFaceEnabledV1`, `unlockShortcutV1`.
+- Permissions: Camera (prompted in the foreground on enrollment or when a restored sample exists), Accessibility (typing the password into loginwindow); Input Monitoring is optional. After an ad-hoc rebuild macOS treats the build as a new app and asks again.
+- On the lock screen macOS gives apps neither HID events nor key state (Secure Event Input); the shortcut is recognised through WindowServer's key-down counter — the first key press after the tab appears (or after a one-second pause) starts the scan. Default combo ⌥⌘U, changeable on the page.
+- `DuoBarTests/FaceUnlockSettingsRenderTests` renders the settings pages to `/tmp/tduo-visuals/`.

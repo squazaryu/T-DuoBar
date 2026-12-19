@@ -7,8 +7,7 @@ struct DuoBarApp: App {
 
     var body: some Scene {
         Settings {
-            SettingsView(onPreviewPopover: appDelegate.previewPopover,
-                         onPreviewLowBatteryAlert: appDelegate.previewLowBatteryAlert)
+            SettingsView(appDelegate: appDelegate)
         }
         .commands {
             CommandGroup(replacing: .appInfo) {

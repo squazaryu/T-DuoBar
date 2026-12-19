@@ -351,3 +351,4 @@
 "VPN disconnected alert" = "VPN getrennt";
 "VPN profile %@ disconnected." = "VPN-Profil „%@“ wurde getrennt.";
 "Unable to deliver VPN notification" = "VPN-Mitteilung konnte nicht zugestellt werden";
+"Face Unlock" = "Розблокування";

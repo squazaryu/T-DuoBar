@@ -1,0 +1,1249 @@
+{
+  "storage" : "model.espresso.weights",
+  "analyses" : {
+
+  },
+  "properties" : {
+
+  },
+  "format_version" : 200,
+  "metadata_in_weights" : [
+
+  ],
+  "layers" : [
+    {
+      "bottom" : "",
+      "k" : 1,
+      "n" : 1,
+      "weights" : {
+
+      },
+      "h" : 1,
+      "debug_info" : "_minusscalar0",
+      "constant_blob" : 1,
+      "top" : "_minusscalar0_constant_in_scale",
+      "w" : 1,
+      "type" : "load_constant",
+      "name" : "_minusscalar0_constant_in_scale"
+    },
+    {
+      "bottom" : "",
+      "k" : 1,
+      "n" : 1,
+      "weights" : {
+
+      },
+      "h" : 1,
+      "debug_info" : "_minusscalar0",
+      "constant_blob" : 3,
+      "top" : "_minusscalar0_constant_in_bias",
+      "w" : 1,
+      "type" : "load_constant",
+      "name" : "_minusscalar0_constant_in_bias"
+    },
+    {
+      "bottom" : "data,_minusscalar0_constant_in_scale",
+      "alpha" : 1,
+      "operation" : 1,
+      "weights" : {
+
+      },
+      "fused_relu" : 0,
+      "debug_info" : "_minusscalar0",
+      "top" : "_minusscalar0_mul_out",
+      "type" : "elementwise",
+      "name" : "_minusscalar0_mul_out",
+      "beta" : 0
+    },
+    {
+      "bottom" : "_minusscalar0_mul_out,_minusscalar0_constant_in_bias",
+      "alpha" : 1,
+      "operation" : 0,
+      "weights" : {
+
+      },
+      "fused_relu" : 0,
+      "debug_info" : "_minusscalar0",
+      "top" : "_minusscalar0",
+      "type" : "elementwise",
+      "name" : "_minusscalar0",
+      "beta" : 0
+    },
+    {
+      "bottom" : "",
+      "k" : 1,
+      "n" : 1,
+      "weights" : {
+
+      },
+      "h" : 1,
+      "debug_info" : "_mulscalar0",
+      "constant_blob" : 5,
+      "top" : "_mulscalar0_constant_in_scale",
+      "w" : 1,
+      "type" : "load_constant",
+      "name" : "_mulscalar0_constant_in_scale"
+    },
+    {
+      "bottom" : "_minusscalar0,_mulscalar0_constant_in_scale",
+      "alpha" : 1,
+      "operation" : 1,
+      "weights" : {
+
+      },
+      "fused_relu" : 0,
+      "debug_info" : "_mulscalar0",
+      "top" : "_mulscalar0",
+      "type" : "elementwise",
+      "name" : "_mulscalar0",
+      "beta" : 0
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_1_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_1_batchnorm",
+      "blob_weights" : 9,
+      "K" : 3,
+      "blob_biases" : 7,
+      "name" : "conv_1_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 1,
+      "has_biases" : 1,
+      "C" : 32,
+      "bottom" : "_mulscalar0",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_1_batchnorm",
+      "weights" : {
+        "params_prelu" : 13
+      },
+      "mode" : 4,
+      "debug_info" : "conv_1_relu",
+      "top" : "conv_1_relu",
+      "type" : "activation",
+      "name" : "conv_1_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_2_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_2_dw_batchnorm",
+      "blob_weights" : 17,
+      "K" : 32,
+      "blob_biases" : 15,
+      "name" : "conv_2_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 32,
+      "pad_t" : 1,
+      "has_biases" : 1,
+      "C" : 32,
+      "bottom" : "conv_1_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_2_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 21
+      },
+      "mode" : 4,
+      "debug_info" : "conv_2_dw_relu",
+      "top" : "conv_2_dw_relu",
+      "type" : "activation",
+      "name" : "conv_2_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_2_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_2_batchnorm",
+      "blob_weights" : 25,
+      "K" : 32,
+      "blob_biases" : 23,
+      "name" : "conv_2_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 64,
+      "bottom" : "conv_2_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_2_batchnorm",
+      "weights" : {
+        "params_prelu" : 29
+      },
+      "mode" : 4,
+      "debug_info" : "conv_2_relu",
+      "top" : "conv_2_relu",
+      "type" : "activation",
+      "name" : "conv_2_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_3_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_3_dw_batchnorm",
+      "blob_weights" : 33,
+      "K" : 64,
+      "blob_biases" : 31,
+      "stride_x" : 2,
+      "name" : "conv_3_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 64,
+      "pad_t" : 1,
+      "stride_y" : 2,
+      "has_biases" : 1,
+      "C" : 64,
+      "bottom" : "conv_2_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_3_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 37
+      },
+      "mode" : 4,
+      "debug_info" : "conv_3_dw_relu",
+      "top" : "conv_3_dw_relu",
+      "type" : "activation",
+      "name" : "conv_3_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_3_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_3_batchnorm",
+      "blob_weights" : 41,
+      "K" : 64,
+      "blob_biases" : 39,
+      "name" : "conv_3_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 128,
+      "bottom" : "conv_3_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_3_batchnorm",
+      "weights" : {
+        "params_prelu" : 45
+      },
+      "mode" : 4,
+      "debug_info" : "conv_3_relu",
+      "top" : "conv_3_relu",
+      "type" : "activation",
+      "name" : "conv_3_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_4_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_4_dw_batchnorm",
+      "blob_weights" : 49,
+      "K" : 128,
+      "blob_biases" : 47,
+      "name" : "conv_4_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 128,
+      "pad_t" : 1,
+      "has_biases" : 1,
+      "C" : 128,
+      "bottom" : "conv_3_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_4_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 53
+      },
+      "mode" : 4,
+      "debug_info" : "conv_4_dw_relu",
+      "top" : "conv_4_dw_relu",
+      "type" : "activation",
+      "name" : "conv_4_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_4_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_4_batchnorm",
+      "blob_weights" : 57,
+      "K" : 128,
+      "blob_biases" : 55,
+      "name" : "conv_4_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 128,
+      "bottom" : "conv_4_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_4_batchnorm",
+      "weights" : {
+        "params_prelu" : 61
+      },
+      "mode" : 4,
+      "debug_info" : "conv_4_relu",
+      "top" : "conv_4_relu",
+      "type" : "activation",
+      "name" : "conv_4_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_5_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_5_dw_batchnorm",
+      "blob_weights" : 65,
+      "K" : 128,
+      "blob_biases" : 63,
+      "stride_x" : 2,
+      "name" : "conv_5_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 128,
+      "pad_t" : 1,
+      "stride_y" : 2,
+      "has_biases" : 1,
+      "C" : 128,
+      "bottom" : "conv_4_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_5_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 69
+      },
+      "mode" : 4,
+      "debug_info" : "conv_5_dw_relu",
+      "top" : "conv_5_dw_relu",
+      "type" : "activation",
+      "name" : "conv_5_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_5_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_5_batchnorm",
+      "blob_weights" : 73,
+      "K" : 128,
+      "blob_biases" : 71,
+      "name" : "conv_5_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 256,
+      "bottom" : "conv_5_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_5_batchnorm",
+      "weights" : {
+        "params_prelu" : 77
+      },
+      "mode" : 4,
+      "debug_info" : "conv_5_relu",
+      "top" : "conv_5_relu",
+      "type" : "activation",
+      "name" : "conv_5_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_6_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_6_dw_batchnorm",
+      "blob_weights" : 81,
+      "K" : 256,
+      "blob_biases" : 79,
+      "name" : "conv_6_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 256,
+      "pad_t" : 1,
+      "has_biases" : 1,
+      "C" : 256,
+      "bottom" : "conv_5_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_6_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 85
+      },
+      "mode" : 4,
+      "debug_info" : "conv_6_dw_relu",
+      "top" : "conv_6_dw_relu",
+      "type" : "activation",
+      "name" : "conv_6_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_6_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_6_batchnorm",
+      "blob_weights" : 89,
+      "K" : 256,
+      "blob_biases" : 87,
+      "name" : "conv_6_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 256,
+      "bottom" : "conv_6_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_6_batchnorm",
+      "weights" : {
+        "params_prelu" : 93
+      },
+      "mode" : 4,
+      "debug_info" : "conv_6_relu",
+      "top" : "conv_6_relu",
+      "type" : "activation",
+      "name" : "conv_6_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_7_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_7_dw_batchnorm",
+      "blob_weights" : 97,
+      "K" : 256,
+      "blob_biases" : 95,
+      "stride_x" : 2,
+      "name" : "conv_7_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 256,
+      "pad_t" : 1,
+      "stride_y" : 2,
+      "has_biases" : 1,
+      "C" : 256,
+      "bottom" : "conv_6_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_7_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 101
+      },
+      "mode" : 4,
+      "debug_info" : "conv_7_dw_relu",
+      "top" : "conv_7_dw_relu",
+      "type" : "activation",
+      "name" : "conv_7_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_7_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_7_batchnorm",
+      "blob_weights" : 105,
+      "K" : 256,
+      "blob_biases" : 103,
+      "name" : "conv_7_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_7_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_7_batchnorm",
+      "weights" : {
+        "params_prelu" : 109
+      },
+      "mode" : 4,
+      "debug_info" : "conv_7_relu",
+      "top" : "conv_7_relu",
+      "type" : "activation",
+      "name" : "conv_7_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_8_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_8_dw_batchnorm",
+      "blob_weights" : 113,
+      "K" : 512,
+      "blob_biases" : 111,
+      "name" : "conv_8_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 512,
+      "pad_t" : 1,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_7_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_8_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 117
+      },
+      "mode" : 4,
+      "debug_info" : "conv_8_dw_relu",
+      "top" : "conv_8_dw_relu",
+      "type" : "activation",
+      "name" : "conv_8_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_8_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_8_batchnorm",
+      "blob_weights" : 121,
+      "K" : 512,
+      "blob_biases" : 119,
+      "name" : "conv_8_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_8_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_8_batchnorm",
+      "weights" : {
+        "params_prelu" : 125
+      },
+      "mode" : 4,
+      "debug_info" : "conv_8_relu",
+      "top" : "conv_8_relu",
+      "type" : "activation",
+      "name" : "conv_8_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_9_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_9_dw_batchnorm",
+      "blob_weights" : 129,
+      "K" : 512,
+      "blob_biases" : 127,
+      "name" : "conv_9_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 512,
+      "pad_t" : 1,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_8_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_9_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 133
+      },
+      "mode" : 4,
+      "debug_info" : "conv_9_dw_relu",
+      "top" : "conv_9_dw_relu",
+      "type" : "activation",
+      "name" : "conv_9_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_9_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_9_batchnorm",
+      "blob_weights" : 137,
+      "K" : 512,
+      "blob_biases" : 135,
+      "name" : "conv_9_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_9_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_9_batchnorm",
+      "weights" : {
+        "params_prelu" : 141
+      },
+      "mode" : 4,
+      "debug_info" : "conv_9_relu",
+      "top" : "conv_9_relu",
+      "type" : "activation",
+      "name" : "conv_9_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_10_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_10_dw_batchnorm",
+      "blob_weights" : 145,
+      "K" : 512,
+      "blob_biases" : 143,
+      "name" : "conv_10_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 512,
+      "pad_t" : 1,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_9_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_10_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 149
+      },
+      "mode" : 4,
+      "debug_info" : "conv_10_dw_relu",
+      "top" : "conv_10_dw_relu",
+      "type" : "activation",
+      "name" : "conv_10_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_10_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_10_batchnorm",
+      "blob_weights" : 153,
+      "K" : 512,
+      "blob_biases" : 151,
+      "name" : "conv_10_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_10_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_10_batchnorm",
+      "weights" : {
+        "params_prelu" : 157
+      },
+      "mode" : 4,
+      "debug_info" : "conv_10_relu",
+      "top" : "conv_10_relu",
+      "type" : "activation",
+      "name" : "conv_10_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_11_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_11_dw_batchnorm",
+      "blob_weights" : 161,
+      "K" : 512,
+      "blob_biases" : 159,
+      "name" : "conv_11_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 512,
+      "pad_t" : 1,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_10_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_11_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 165
+      },
+      "mode" : 4,
+      "debug_info" : "conv_11_dw_relu",
+      "top" : "conv_11_dw_relu",
+      "type" : "activation",
+      "name" : "conv_11_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_11_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_11_batchnorm",
+      "blob_weights" : 169,
+      "K" : 512,
+      "blob_biases" : 167,
+      "name" : "conv_11_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_11_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_11_batchnorm",
+      "weights" : {
+        "params_prelu" : 173
+      },
+      "mode" : 4,
+      "debug_info" : "conv_11_relu",
+      "top" : "conv_11_relu",
+      "type" : "activation",
+      "name" : "conv_11_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_12_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_12_dw_batchnorm",
+      "blob_weights" : 177,
+      "K" : 512,
+      "blob_biases" : 175,
+      "name" : "conv_12_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 512,
+      "pad_t" : 1,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_11_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_12_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 181
+      },
+      "mode" : 4,
+      "debug_info" : "conv_12_dw_relu",
+      "top" : "conv_12_dw_relu",
+      "type" : "activation",
+      "name" : "conv_12_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_12_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_12_batchnorm",
+      "blob_weights" : 185,
+      "K" : 512,
+      "blob_biases" : 183,
+      "name" : "conv_12_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_12_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_12_batchnorm",
+      "weights" : {
+        "params_prelu" : 189
+      },
+      "mode" : 4,
+      "debug_info" : "conv_12_relu",
+      "top" : "conv_12_relu",
+      "type" : "activation",
+      "name" : "conv_12_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_13_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_13_dw_batchnorm",
+      "blob_weights" : 193,
+      "K" : 512,
+      "blob_biases" : 191,
+      "stride_x" : 2,
+      "name" : "conv_13_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 512,
+      "pad_t" : 1,
+      "stride_y" : 2,
+      "has_biases" : 1,
+      "C" : 512,
+      "bottom" : "conv_12_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_13_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 197
+      },
+      "mode" : 4,
+      "debug_info" : "conv_13_dw_relu",
+      "top" : "conv_13_dw_relu",
+      "type" : "activation",
+      "name" : "conv_13_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_13_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_13_batchnorm",
+      "blob_weights" : 201,
+      "K" : 512,
+      "blob_biases" : 199,
+      "name" : "conv_13_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 1024,
+      "bottom" : "conv_13_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_13_batchnorm",
+      "weights" : {
+        "params_prelu" : 205
+      },
+      "mode" : 4,
+      "debug_info" : "conv_13_relu",
+      "top" : "conv_13_relu",
+      "type" : "activation",
+      "name" : "conv_13_relu"
+    },
+    {
+      "pad_r" : 1,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_14_dw_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 1,
+      "pad_l" : 1,
+      "top" : "conv_14_dw_batchnorm",
+      "blob_weights" : 209,
+      "K" : 1024,
+      "blob_biases" : 207,
+      "name" : "conv_14_dw_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1024,
+      "pad_t" : 1,
+      "has_biases" : 1,
+      "C" : 1024,
+      "bottom" : "conv_13_relu",
+      "weights" : {
+
+      },
+      "Nx" : 3,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 3,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_14_dw_batchnorm",
+      "weights" : {
+        "params_prelu" : 213
+      },
+      "mode" : 4,
+      "debug_info" : "conv_14_dw_relu",
+      "top" : "conv_14_dw_relu",
+      "type" : "activation",
+      "name" : "conv_14_dw_relu"
+    },
+    {
+      "pad_r" : 0,
+      "fused_relu" : 0,
+      "fused_tanh" : 0,
+      "debug_info" : "conv_14_conv2d",
+      "pad_fill_mode" : 0,
+      "pad_b" : 0,
+      "pad_l" : 0,
+      "top" : "conv_14_batchnorm",
+      "blob_weights" : 217,
+      "K" : 1024,
+      "blob_biases" : 215,
+      "name" : "conv_14_conv2d",
+      "has_batch_norm" : 0,
+      "type" : "convolution",
+      "n_groups" : 1,
+      "pad_t" : 0,
+      "has_biases" : 1,
+      "C" : 1024,
+      "bottom" : "conv_14_dw_relu",
+      "weights" : {
+
+      },
+      "Nx" : 1,
+      "pad_mode" : 0,
+      "pad_value" : 0,
+      "Ny" : 1,
+      "n_parallel" : 1
+    },
+    {
+      "bottom" : "conv_14_batchnorm",
+      "weights" : {
+        "params_prelu" : 221
+      },
+      "mode" : 4,
+      "debug_info" : "conv_14_relu",
+      "top" : "conv_14_relu",
+      "type" : "activation",
+      "name" : "conv_14_relu"
+    },
+    {
+      "name" : "bn1",
+      "bottom" : "conv_14_relu",
+      "weights" : {
+
+      },
+      "debug_info" : "bn1",
+      "top" : "bn1",
+      "C" : 1024,
+      "blob_batchnorm_params" : 223,
+      "type" : "batchnorm"
+    },
+    {
+      "bottom" : "bn1",
+      "weights" : {
+
+      },
+      "mode" : 0,
+      "hint_fallback_from_metal" : 1,
+      "nd_axis" : 0,
+      "debug_info" : "flatten_254",
+      "top" : "flatten_254",
+      "type" : "flatten",
+      "name" : "flatten_254"
+    },
+    {
+      "nB" : 50176,
+      "top" : "pre_fc1",
+      "has_biases" : 1,
+      "blob_biases" : 225,
+      "nC" : 128,
+      "blob_weights" : 227,
+      "weights" : {
+
+      },
+      "type" : "inner_product",
+      "has_relu" : 0,
+      "bottom" : "flatten_254",
+      "debug_info" : "pre_fc1",
+      "has_tanh" : 0,
+      "hint_fallback_from_metal" : 1,
+      "name" : "pre_fc1",
+      "has_prelu" : 0
+    },
+    {
+      "bottom" : "pre_fc1",
+      "attributes" : {
+        "is_output" : 1
+      },
+      "blob_batchnorm_params" : 229,
+      "weights" : {
+
+      },
+      "debug_info" : "fc1",
+      "top" : "fc1",
+      "C" : 128,
+      "type" : "batchnorm",
+      "name" : "fc1"
+    }
+  ]
+}

@@ -4,17 +4,18 @@
 <h1 align="center">T-DuoBar</h1>
 <p align="center"><strong>Battery, network and audio — one place in your menu bar.</strong></p>
 <p align="center">
-  <img alt="macOS 13 or later" src="https://img.shields.io/badge/macOS-13%2B-222222?logo=apple&amp;logoColor=white">
-  <img alt="Apple Silicon and Intel" src="https://img.shields.io/badge/Universal_2-Apple_Silicon_%2B_Intel-248A3D">
+  <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-222222?logo=apple&amp;logoColor=white">
+  <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple_Silicon-arm64-248A3D">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.16.0"><img alt="Experimental release 1.16.0" src="https://img.shields.io/badge/release-1.16.0_experimental-orange"></a>
+  <a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.0"><img alt="Experimental release 1.17.0" src="https://img.shields.io/badge/release-1.17.0_experimental-orange"></a>
 </p>
-<p align="center"><a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.16.0">Download</a> · <a href="README.ru.md">Русский</a> · <a href="docs/COMPARISON.md">Compare forks</a> · <a href="DEVELOPMENT.md">Source &amp; build</a></p>
+<p align="center"><a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.0">Download</a> · <a href="README.ru.md">Русский</a> · <a href="docs/COMPARISON.md">Compare forks</a> · <a href="DEVELOPMENT.md">Source &amp; build</a></p>
 
 An independent community fork of [DuoBar by Mike Li (Mikeli7666)](https://github.com/Mikeli7666/DuoBar). Keep battery, network and audio together in one menu bar indicator, with a more capable pop-up when you need the details.
 
 ## Why T-DuoBar
 
+- **Face Unlock.** Record your face once, save the Mac password and a Face ID tab waits below the notch on the lock screen. The camera, matching and the stored password never leave this Mac. Settings now use Face Lab's look.
 - **A readable, configurable glyph.** Choose the circular icon or add battery digits in an adaptive cutout. Both use the same full-size center symbol and circular volume dots. Digits render at native pixel-aligned size; a green power ring omits the redundant bolt.
 - **Battery context.** Remaining time or time to full charge when macOS provides an estimate, accessory batteries and optional low-battery alerts.
 - **Network and VPN at a glance.** Signal, band, channel, IP copying, Personal Hotspot indication, nearby Wi-Fi discovery and joining, and a separate VPN card with the macOS-reported profile and interface.
@@ -91,7 +92,9 @@ After enabling diagnostics, Network offers **Check connection**. It checks HTTPS
 
 ## Install and update
 
-[Download the 1.16.0 DMG](https://github.com/squazaryu/T-DuoBar/releases/download/v1.16.0/T-DuoBar-1.16.0.dmg?build=45) · [Release notes and SHA-256](https://github.com/squazaryu/T-DuoBar/releases/tag/v1.16.0)
+Requires macOS 14 Sonoma or later on Apple Silicon (arm64); Intel Macs are no longer supported.
+
+[Download the 1.17.0 DMG](https://github.com/squazaryu/T-DuoBar/releases/download/v1.17.0/T-DuoBar-1.17.0.dmg?build=46) · [Release notes and SHA-256](https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.0)
 
 ```sh
 brew install --cask squazaryu/tap/t-duobar
@@ -116,6 +119,16 @@ If adopting a manually installed app, quit it and back up `/Applications/DuoBar.
 T-DuoBar keeps the four dots dedicated to **volume**, and builds out the battery/network/audio pop-up, VPN visibility, appearance settings, localization and Homebrew update flow. For example, [hummusaki/DuoBar](https://github.com/hummusaki/DuoBar#readme) focuses on configurable Bluetooth dots and classic/split-ring styles. Percentages and accessory readings also appear in other forks; we do not claim them as exclusive features.
 
 See the [documented comparison with upstream and another fork](docs/COMPARISON.md), checked on 21 October 2026.
+
+## New in 1.17.0 · build 46
+
+**Face Unlock.** Record your face once in **Settings → Face Unlock**, save your Mac password and turn on the lock-screen button. When the screen is locked, a compact Face ID tab waits below the notch; the camera stays off until you tap it or press ⌥⌘U (the shortcut can be changed on the page). A matched face makes T-DuoBar type the saved password into the login window. The settings window now uses Face Lab's look: Face Unlock, General, Notifications and Updates sit on one capsule tab bar.
+
+<img src="assets/1.17.0/face-unlock-settings.png" width="560" alt="Face Unlock settings page: face sample, saved password and the lock-screen button checklist">
+
+**This release requires macOS 14 Sonoma or later on Apple Silicon (arm64).** Intel Macs are no longer supported: the bundled MediaPipe face pipeline ships only as an arm64 binary. After updating, macOS treats the ad-hoc build as a new app: allow the camera and Keychain access again, then re-enable T-DuoBar in System Settings → Privacy & Security → Accessibility.
+
+[Release notes](release/1.17.0/RELEASE_NOTES_1.17.0.md) · [Checks and limits](release/1.17.0/VALIDATION.md)
 
 ## New in 1.16.0 · build 45
 
@@ -170,9 +183,11 @@ Enable any of these options in **Settings → General**. The three options are o
 
 System readings are processed locally. There is no analytics backend or upload of battery, network or device readings. The updater makes an HTTPS request to the version manifest in our Homebrew tap. Selecting a microphone changes the Core Audio input device; it does not record audio. Battery history stays local. Optional diagnostics request www.apple.com only after an explicit button press.
 
+Face Unlock works only on this Mac: the camera turns on after you tap the lock-screen tab or press the shortcut, the face sample and the Mac password are sealed with AES-GCM by keys kept in the login Keychain (`com.mikeli.duobar.unlock`) and the sample is restored at launch. Typing the password into the login window requires Accessibility access. Ad-hoc rebuilds reset camera, Accessibility and Keychain permissions, so they must be granted again after an update.
+
 VPN status includes only configured connections reported by macOS. It does not prove that all traffic is protected. A tunnel interface alone is not treated as proof of a VPN connection. Device battery data and time estimates depend on macOS/device support; missing readings remain explicit. Joining Wi-Fi starts only after explicit selection of a network; password-protected networks also require the Join button. Passwords are passed in memory to CoreWLAN and are never saved or logged. Enterprise and unsupported networks open macOS Wi-Fi Settings. T-DuoBar does not pair Bluetooth devices, and the charge-limit readout is unavailable.
 
-See [VALIDATION.md](release/1.16.0/VALIDATION.md) for the runtime and packaging checks for the current release.
+See [VALIDATION.md](release/1.17.0/VALIDATION.md) for the runtime and packaging checks for the current release.
 
 ## Build, source and credits
 
