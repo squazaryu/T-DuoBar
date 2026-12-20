@@ -204,16 +204,27 @@ final class ExtendedFeaturesTests: XCTestCase {
 
     @MainActor
     func testRenderExtendedProductionContent() throws {
+        let suite = "DuoBarTests.ExtendedProduction.\(UUID().uuidString)"
+        let preferences = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { preferences.removePersistentDomain(forName: suite) }
+        preferences.set(false, forKey: PreferenceKeys.widePopover)
         let store = SystemStatusStore(startServices: false)
         store.applyDebugBatteryStatus(battery(55))
         store.applyDebugNetworkState(.strong)
         store.applyDebugAudioDeviceState(.builtIn)
-        let host = NSHostingView(rootView: StatusPopoverView(statusStore: store, onClose: {}).content
+        // Host the view itself so SwiftUI resolves its @AppStorage values
+        // from this test's suite before computing the content.
+        let host = NSHostingView(rootView: StatusPopoverView(statusStore: store, onClose: {})
+            .defaultAppStorage(preferences)
             .background(Color(nsColor: .windowBackgroundColor))
             .environment(\.colorScheme, .light))
         host.appearance = NSAppearance(named: .aqua)
         host.frame = NSRect(origin: .zero, size: host.fittingSize)
-        host.layoutSubtreeIfNeeded()
+        let window = NSWindow(contentRect: host.bounds, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.setFrameOrigin(NSPoint(x: -10000, y: -10000))
+        window.contentView = host
+        defer { window.contentView = nil; window.close() }
         RunLoop.current.run(until: Date().addingTimeInterval(0.15))
         host.frame = NSRect(origin: .zero, size: host.fittingSize)
         host.layoutSubtreeIfNeeded()
