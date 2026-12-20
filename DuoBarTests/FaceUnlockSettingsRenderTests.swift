@@ -23,10 +23,11 @@ final class FaceUnlockSettingsRenderTests: XCTestCase {
         return (controller, dir)
     }
 
-    private func render<Content: View>(_ content: Content, name: String) throws {
-        let host = NSHostingView(rootView: content)
+    private func render<Content: View>(_ content: Content, name: String,
+                                       size: CGSize = CGSize(width: 900, height: 660)) throws {
+        let host = NSHostingView(rootView: content.frame(width: size.width, height: size.height))
         host.appearance = NSAppearance(named: .darkAqua)
-        host.frame = NSRect(origin: .zero, size: NSSize(width: 900, height: 660))
+        host.frame = NSRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.bounds, styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.setFrameOrigin(NSPoint(x: -10000, y: -10000))
@@ -36,6 +37,8 @@ final class FaceUnlockSettingsRenderTests: XCTestCase {
             RunLoop.current.run(until: Date().addingTimeInterval(0.03))
             host.layoutSubtreeIfNeeded()
         }
+        XCTAssertEqual(host.bounds.width, size.width, accuracy: 1)
+        XCTAssertEqual(host.bounds.height, size.height, accuracy: 1)
         let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: bitmap)
         let output = URL(fileURLWithPath: "/tmp/tduo-visuals", isDirectory: true)
@@ -54,5 +57,31 @@ final class FaceUnlockSettingsRenderTests: XCTestCase {
         try render(SettingsView(appDelegate: plain, initialPage: .general), name: "settings-general")
         try render(SettingsView(appDelegate: plain, initialPage: .notifications), name: "settings-notifications")
         try render(SettingsView(appDelegate: plain, initialPage: .updates), name: "settings-updates")
+    }
+
+    func testLockScreenProgressAndDiagnosticsRender() throws {
+        let timing = ComparisonTimingReport(
+            totalMS: 7_000, firstFrameMS: 500, faceSearchMS: 1_500, reactionMS: 1_000, comparisonMS: 4_000,
+            outcome: .incomplete, lastRejection: .quality, interruptedStage: .comparison
+        )
+        let diagnostics = UnlockScanDiagnostics(timing: timing, failure: .insufficientFrames)
+        try render(
+            UnlockScanDiagnosticsView(diagnostics: diagnostics)
+                .padding(20)
+                .background(Color(red: 0.06, green: 0.09, blue: 0.16)),
+            name: "settings-unlock-last-scan",
+            size: CGSize(width: 600, height: 310)
+        )
+
+        let progress = UnlockScanProgress(stage: .comparison, guidance: .lighting)
+        let model = LockOverlayModel()
+        model.state = UnlockOverlayState(kind: .scanning, title: progress.title, detail: progress.detail)
+        try render(
+            LockOverlayContentView(model: model)
+                .frame(width: LockOverlayMetrics.windowSize.width, height: LockOverlayMetrics.windowSize.height)
+                .background(Color(red: 0.18, green: 0.24, blue: 0.35)),
+            name: "unlock-overlay-scan-progress",
+            size: LockOverlayMetrics.windowSize
+        )
     }
 }

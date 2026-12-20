@@ -66,14 +66,19 @@ struct FaceUnlockSettingsView: View {
 
     private var cards: some View {
         ScrollView(.vertical) {
-            HStack(alignment: .top, spacing: 18) {
-                VStack(spacing: 18) {
-                    sampleCard
-                    passwordCard
+            VStack(spacing: 18) {
+                if let diagnostics = controller.lastUnlockDiagnostics {
+                    UnlockScanDiagnosticsView(diagnostics: diagnostics)
                 }
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-                automationCard
+                HStack(alignment: .top, spacing: 18) {
+                    VStack(spacing: 18) {
+                        sampleCard
+                        passwordCard
+                    }
                     .frame(maxWidth: .infinity, alignment: .topLeading)
+                    automationCard
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
             }
             .padding(.horizontal, 28)
             .padding(.top, 10)

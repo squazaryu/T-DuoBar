@@ -22,6 +22,7 @@ final class FaceUnlockController: ObservableObject {
     let capture: any FaceLabCapturing
     private let cameraAuthorizationStatus: () -> AVAuthorizationStatus
     private let requestCameraAccess: (@escaping @Sendable (Bool) -> Void) -> Void
+    private let uptime: () -> TimeInterval
     private let log = Logger(subsystem: FaceUnlock.logSubsystem, category: "FaceUnlock")
 
     private let firstFrameLimit: Duration
@@ -48,6 +49,7 @@ final class FaceUnlockController: ObservableObject {
     @Published private(set) var currentHint: String?
     @Published private(set) var preview: ScanPreview?
     @Published private(set) var template: MeshMap?
+    @Published private(set) var lastUnlockDiagnostics: UnlockScanDiagnostics?
 
     private var attemptID: UUID?
     private var timeout: Task<Void, Never>?
@@ -73,7 +75,8 @@ final class FaceUnlockController: ObservableObject {
         vault: CredentialVault? = nil,
         samples: FaceSampleStore? = nil,
         firstFrameLimit: Duration = .seconds(8),
-        attemptLimit: Duration = .seconds(45)
+        attemptLimit: Duration = .seconds(45),
+        uptime: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
     ) {
         self.capture = capture
         self.cameraAuthorizationStatus = cameraAuthorizationStatus
@@ -84,6 +87,7 @@ final class FaceUnlockController: ObservableObject {
         self.lockOverlay = LockScreenOverlayController()
         self.firstFrameLimit = firstFrameLimit
         self.attemptLimit = attemptLimit
+        self.uptime = uptime
         _hasStoredSample = Published(initialValue: store.hasStoredSample)
     }
 
@@ -134,6 +138,7 @@ final class FaceUnlockController: ObservableObject {
         hasReference = false
         samples.delete()
         hasStoredSample = false
+        lastUnlockDiagnostics = nil
         resetProgress()
         phase = .idle
         log.info("Face sample deleted")
@@ -402,24 +407,38 @@ final class FaceUnlockController: ObservableObject {
     // MARK: - Lock-screen comparison
 
     private var unlockScanID: UUID?
+    private var unlockTimingTracker: ComparisonTimingTracker?
+    private var unlockProgressTracker = UnlockScanProgressTracker()
+    private var unlockProgress: (@MainActor (UnlockScanProgress) -> Void)?
     private var unlockTimeout: Task<Void, Never>?
     private var unlockCompletion: (@MainActor (UnlockScanResult) -> Void)?
     /// Production requires the authoritative lock. Tests override this only.
     var unlockScreenLocked: () -> Bool = { ConsoleSession.lockedCurrent() != nil }
 
-    /// Runs the existing comparison pipeline without touching the settings UI:
-    /// the call is accepted only while this user's screen is locked and a
-    /// reference is held in memory.
-    func startUnlockScan(timeout: Duration, completion: @escaping @MainActor (UnlockScanResult) -> Void) {
+    /// Runs the existing comparison pipeline. The progress callback receives
+    /// technical status only, with no camera images or biometric measurements.
+    func startUnlockScan(timeout: Duration,
+                         onProgress: @escaping @MainActor (UnlockScanProgress) -> Void,
+                         completion: @escaping @MainActor (UnlockScanResult) -> Void) {
         guard unlockScanID == nil, hasReference, !isBusy else { completion(.failed(.failed)); return }
         guard unlockScreenLocked() else { completion(.failed(.failed)); return }
         guard cameraAuthorizationStatus() == .authorized else { completion(.failed(.unavailable)); return }
         let id = UUID()
         unlockScanID = id
         unlockCompletion = completion
+        lastUnlockDiagnostics = nil
+        unlockTimingTracker = ComparisonTimingTracker(startedAt: uptime())
+        unlockProgressTracker = UnlockScanProgressTracker()
+        unlockProgress = onProgress
         log.info("Lock-screen comparison started")
         capture.start(.comparison, reactionStyle: .natural) { [weak self] update in
-            DispatchQueue.main.async { self?.handleUnlockUpdate(update, id: id) }
+            switch update {
+            case let .frame(frame, _):
+                DispatchQueue.main.async { self?.handleUnlockUpdate(.frame(frame, nil), id: id) }
+            case .measured, .stopped:
+                DispatchQueue.main.async { self?.handleUnlockUpdate(update, id: id) }
+            default: break
+            }
         }
         unlockTimeout = Task { [weak self] in
             do { try await Task.sleep(for: timeout) } catch { return }
@@ -434,6 +453,7 @@ final class FaceUnlockController: ObservableObject {
         unlockTimeout?.cancel()
         unlockTimeout = nil
         unlockCompletion = nil
+        finishUnlockTiming(.cancelled)
         capture.stop(clearReference: false)
         log.info("Lock-screen comparison cancelled \(id.uuidString.prefix(6), privacy: .public)")
     }
@@ -441,6 +461,13 @@ final class FaceUnlockController: ObservableObject {
     private func handleUnlockUpdate(_ update: FaceLabCapture.Update, id: UUID) {
         guard unlockScanID == id else { return }
         switch update {
+        case let .frame(frame, _):
+            unlockTimingTracker?.recordFrame(receivedAt: frame.receivedAt, decision: frame.decision,
+                                             event: frame.comparisonTimingEvent)
+            if let stage = unlockTimingTracker?.stage,
+               let progress = unlockProgressTracker.observe(stage: stage, decision: frame.decision) {
+                unlockProgress?(progress)
+            }
         case .measured(let score):
             finishUnlock(.measured(score), id: id, stopCapture: false)
         case .stopped(let issue):
@@ -458,14 +485,41 @@ final class FaceUnlockController: ObservableObject {
         let completion = unlockCompletion
         unlockCompletion = nil
         if stopCapture { capture.stop(clearReference: false) }
+        let outcome: ScanOutcome = switch result {
+        case .measured: .completed
+        case .failed(.multipleFaces): .mixedFaces
+        case .failed(.reaction): .reactionMissing
+        case .failed(.noFace), .failed(.insufficientFrames): .incomplete
+        case .failed(.interrupted), .failed(.unavailable): .interrupted
+        case .failed(.noReference): .noReference
+        case .failed(.timeout): .timeout
+        case .failed(.failed): .processingError
+        }
+        let failure: UnlockScanFailure? = if case .failed(let reason) = result { reason } else { nil }
+        finishUnlockTiming(outcome, failure: failure)
         log.info("Lock-screen comparison finished")
         completion?(result)
+    }
+
+    func reportUnlockMatchVerdict(_ verdict: UnlockMatchPolicy.Verdict) {
+        guard var diagnostics = lastUnlockDiagnostics, diagnostics.timing.outcome == .completed else { return }
+        diagnostics.verdict = verdict
+        lastUnlockDiagnostics = diagnostics
+    }
+
+    private func finishUnlockTiming(_ outcome: ScanOutcome, failure: UnlockScanFailure? = nil) {
+        let timing = unlockTimingTracker?.finish(outcome, at: uptime())
+        unlockTimingTracker = nil
+        unlockProgress = nil
+        lastUnlockDiagnostics = timing.map { UnlockScanDiagnostics(timing: $0, failure: failure) }
     }
 
     private static func unlockFailure(_ issue: FaceLabCapture.Issue) -> UnlockScanFailure {
         switch issue {
         case .moreThanOneFace: .multipleFaces
-        case .reactionMissing, .insufficientSamples: .reaction
+        case .reactionMissing: .reaction
+        case .insufficientSamples: .insufficientFrames
+        case .trackingLost: .interrupted
         case .noCamera, .unavailable: .unavailable
         case .noReference: .noReference
         case .noFace, .moveCloser, .moveBack, .centerFace, .faceForward, .turnLess, .lowCaptureQuality: .noFace

@@ -166,6 +166,8 @@ struct ReactionChallenge {
         self.first = first
     }
 
+    var hasStarted: Bool { deadline != nil }
+
     var initial: ReactionStatus {
         .waiting(style == .guided ? .initial : .init(stage: .observing, step: 1, secondsLeft: nil))
     }
@@ -296,6 +298,7 @@ struct ReactionGate {
     }
 
     var permitsMeasurement: Bool { status == .passed }
+    var hasStartedChallenge: Bool { challenge.hasStarted }
     var verifiedClosure: ClosedRange<TimeInterval>? { permitsMeasurement ? challenge.verifiedClosure : nil }
     var completedTrace: BlinkTrace? { permitsMeasurement && challenge.trace.duration > 0 ? challenge.trace : nil }
 

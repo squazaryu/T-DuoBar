@@ -6,13 +6,15 @@ import Foundation
 import OSLog
 
 enum UnlockScanFailure: Equatable, Sendable {
-    case noFace, multipleFaces, reaction, interrupted, unavailable, noReference, timeout, failed
+    case noFace, multipleFaces, reaction, insufficientFrames
+    case interrupted, unavailable, noReference, timeout, failed
 
     var title: String {
         switch self {
         case .noFace: "Лицо не найдено"
         case .multipleFaces: "В кадре несколько лиц"
         case .reaction: "Моргание не подтверждено"
+        case .insufficientFrames: "Не хватило подходящих кадров для сравнения"
         case .interrupted: "Съёмка прервана"
         case .unavailable: "Камера недоступна"
         case .noReference: "Образец не записан"
@@ -28,12 +30,19 @@ enum UnlockScanResult: Equatable, Sendable {
 }
 
 /// The comparison hardware the coordinator can ask for a lock-screen scan.
-/// `FaceLabModel` is the production implementation; tests substitute a fake.
+/// `FaceUnlockController` is the production implementation; tests substitute a fake.
 @MainActor
 protocol UnlockScanning: AnyObject {
     var hasReference: Bool { get }
-    func startUnlockScan(timeout: Duration, completion: @escaping @MainActor (UnlockScanResult) -> Void)
+    func startUnlockScan(timeout: Duration,
+                         onProgress: @escaping @MainActor (UnlockScanProgress) -> Void,
+                         completion: @escaping @MainActor (UnlockScanResult) -> Void)
     func cancelUnlockScan()
+    func reportUnlockMatchVerdict(_ verdict: UnlockMatchPolicy.Verdict)
+}
+
+extension UnlockScanning {
+    func reportUnlockMatchVerdict(_ verdict: UnlockMatchPolicy.Verdict) {}
 }
 
 /// Everything the coordinator needs from the system, injectable for tests.
@@ -121,6 +130,8 @@ final class UnlockCoordinator: ObservableObject {
     /// Bumped whenever in-flight work must be ignored (unlock, sleep, cancel).
     private var generation = UUID()
     private var scanActive = false
+    private var scanProgress = UnlockScanProgress.starting
+    private var scanProgressID = UUID()
     private var submitting = false
     private var overlayVisible = false
     private var typedThisEpisode = false
@@ -431,8 +442,7 @@ final class UnlockCoordinator: ObservableObject {
         case .ready:
             return UnlockOverlayState(kind: .action, title: "Разблокировать по лицу", detail: nil)
         case .scanning:
-            return UnlockOverlayState(kind: .scanning, title: "Смотрите в камеру и моргните",
-                                      detail: "Затем ненадолго замрите")
+            return UnlockOverlayState(kind: .scanning, title: scanProgress.title, detail: scanProgress.detail)
         case .submitting:
             return UnlockOverlayState(kind: .typing, title: "Лицо совпало. Вводим пароль…", detail: nil)
         case .problem(let reason):
@@ -499,13 +509,26 @@ final class UnlockCoordinator: ObservableObject {
         passwordRejectedThisEpisode = false
         scanActive = true
         phase = .scanning
-        statusMessage = "Смотрите в камеру и моргните. Затем ненадолго замрите."
+        scanProgress = .starting
+        scanProgressID = UUID()
+        statusMessage = scanProgress.detail
         updateOverlay()
         let token = generation
+        let progressID = scanProgressID
         log.info("Lock-screen scan requested from the \(source, privacy: .public)")
-        camera?.startUnlockScan(timeout: Self.scanTimeout) { [weak self] result in
+        camera?.startUnlockScan(timeout: Self.scanTimeout, onProgress: { [weak self] progress in
+            self?.updateScanProgress(progress, generation: token, id: progressID)
+        }, completion: { [weak self] result in
             self?.scanFinished(result, token: token)
-        }
+        })
+    }
+
+    private func updateScanProgress(_ progress: UnlockScanProgress, generation token: UUID, id: UUID) {
+        guard token == generation, id == scanProgressID, scanActive,
+              phase == .scanning, progress != scanProgress else { return }
+        scanProgress = progress
+        statusMessage = progress.detail
+        updateOverlay()
     }
 
     private func scanFinished(_ result: UnlockScanResult, token: UUID) {
@@ -519,7 +542,9 @@ final class UnlockCoordinator: ObservableObject {
         switch result {
         case .measured(let score):
             lastAttemptAt = Date()
-            switch policy.evaluate(score) {
+            let verdict = policy.evaluate(score)
+            camera?.reportUnlockMatchVerdict(verdict)
+            switch verdict {
             case .accepted:
                 submitPassword()
             case .rejected(let reason):

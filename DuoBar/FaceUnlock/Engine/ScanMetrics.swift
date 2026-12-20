@@ -135,6 +135,8 @@ struct FrameMeasurement: Sendable {
     var conflict: DetectorConflict?
     // Window-only, never inserted in the Codable summary.
     var extraPosition: BackgroundDetections.Position?
+    // Consumed by the separate window and lock-screen comparison timers.
+    var comparisonTimingEvent: ComparisonTimingEvent?
 }
 
 struct ProcessSample: Sendable {

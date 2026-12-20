@@ -405,6 +405,9 @@ final class FaceLabCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
         let mode: Mode = enrollment != nil ? .enrollment : (inspection ? .inspection : .comparison)
         let tracked = observation.matched
         let previouslyPassed = reaction.permitsMeasurement
+        let measureComparison = mode == .comparison && !continuingPreview
+        let wasWaitingForFace = measureComparison && !reaction.hasStartedChallenge
+        var timingEvent: ComparisonTimingEvent?
         let admission: ReactionGate.FrameAdmission
         if observation.held {
             reaction.withholdFrame()
@@ -412,6 +415,13 @@ final class FaceLabCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
         } else {
             admission = reaction.assess(tracked ? expression : nil, at: time, mode: mode, issue: issue)
             if admission.justPassed { track.confirmReaction() }
+            if measureComparison {
+                let milestone: ComparisonTimingMilestone? = admission.justPassed ? .reactionConfirmed :
+                    (wasWaitingForFace && reaction.hasStartedChallenge ? .faceReady : nil)
+                if let milestone {
+                    timingEvent = ComparisonTimingEvent(milestone: milestone, at: ProcessInfo.processInfo.systemUptime)
+                }
+            }
             if !tracked || (previouslyPassed && !reaction.permitsMeasurement) {
                 // A different track always requires its own fresh reaction.
                 track = TrackedSubject()
@@ -486,7 +496,7 @@ final class FaceLabCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
                 receivedAt: began, processingMS: (ProcessInfo.processInfo.systemUptime - began) * 1000,
                 decision: frameDecision, inputFrames: received, droppedFrames: dropped,
                 attention: attention, meshFailure: meshIssue, embeddingUnavailable: embeddingUnavailable, conflict: conflict,
-                extraPosition: observation.detections?.position
+                extraPosition: observation.detections?.position, comparisonTimingEvent: timingEvent
             )
             callback?(.frame(frame, preview))
         }

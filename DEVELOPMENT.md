@@ -15,6 +15,20 @@ The local build is not a Developer ID signed or notarized public release.
 
 `--debug` launches the temporary Debug build under LLDB instead of installing.
 
+## Face Unlock scan diagnostics
+
+The lock-screen panel shows camera start, face search, blink and comparison as
+the scanner reaches each stage. A hint for a rejected frame is shown after two
+consecutive observations of the same issue.
+
+After returning to macOS, open **Settings → Face Unlock → Last lock-screen scan**.
+This card breaks down the last attempted scan and shows its outcome. It measures
+the scan through comparison. macOS sign-in time is outside that measurement.
+The card lives in memory only and contains no images, face scores or credentials.
+
+The regression tests use synthetic observations without opening the camera.
+Check the actual panel on the lock screen separately with a real camera.
+
 ## Battery time
 
 The Battery section in the popover shows estimated time until empty when
