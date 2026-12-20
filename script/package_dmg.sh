@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="1.17.0"
-BUILD_NUMBER="46"
+VERSION="1.17.1"
+BUILD_NUMBER="47"
 BUILD_DIR="${TMPDIR:-/tmp}/T-DuoBar-Package-DerivedData"
 OUTPUT_DIR="$ROOT_DIR/build/releases/$VERSION"
 DMG="$OUTPUT_DIR/T-DuoBar-$VERSION.dmg"
@@ -31,8 +31,8 @@ ditto "$APP" "$STAGING_DIR/DuoBar.app"
 codesign --verify --deep --strict "$STAGING_DIR/DuoBar.app"
 ln -s /Applications "$STAGING_DIR/Applications"
 cp "$ROOT_DIR/LICENSE" "$STAGING_DIR/LICENSE.txt"
-cat > "$STAGING_DIR/READ ME FIRST.txt" <<'NOTICE'
-T-DuoBar 1.17.0 — experimental community build
+printf 'T-DuoBar %s — experimental community build\n' "$VERSION" > "$STAGING_DIR/READ ME FIRST.txt"
+cat >> "$STAGING_DIR/READ ME FIRST.txt" <<'NOTICE'
 
 Requires macOS 14 Sonoma or later on Apple Silicon (arm64). Intel Macs are not supported.
 

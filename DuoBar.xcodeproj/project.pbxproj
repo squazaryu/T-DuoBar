@@ -308,7 +308,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 47;
 				ENABLE_HARDENED_RUNTIME = YES;
 				"EXCLUDED_ARCHS[sdk=macosx*]" = x86_64;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -324,7 +324,7 @@
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "DuoBar uses Bluetooth availability with public audio metadata to recognize supported Bluetooth audio connections.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "T-DuoBar uses the camera for local face recognition: recording the face sample and comparing it when unlocking. Capture starts only on your command, and on the lock screen only after you tap the tab or press the shortcut.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "T-DuoBar uses location access to show the current Wi-Fi network name and nearby networks when you open their list.";
-				MARKETING_VERSION = 1.17.0;
+				MARKETING_VERSION = 1.17.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mikeli.duobar;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -342,7 +342,7 @@
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 47;
 				ENABLE_HARDENED_RUNTIME = YES;
 				"EXCLUDED_ARCHS[sdk=macosx*]" = x86_64;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -358,7 +358,7 @@
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "DuoBar uses Bluetooth availability with public audio metadata to recognize supported Bluetooth audio connections.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "T-DuoBar uses the camera for local face recognition: recording the face sample and comparing it when unlocking. Capture starts only on your command, and on the lock screen only after you tap the tab or press the shortcut.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "T-DuoBar uses location access to show the current Wi-Fi network name and nearby networks when you open their list.";
-				MARKETING_VERSION = 1.17.0;
+				MARKETING_VERSION = 1.17.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mikeli.duobar;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

@@ -7,9 +7,9 @@
   <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-222222?logo=apple&amp;logoColor=white">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple_Silicon-arm64-248A3D">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.0"><img alt="Experimental release 1.17.0" src="https://img.shields.io/badge/release-1.17.0_experimental-orange"></a>
+  <a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.1"><img alt="Experimental release 1.17.1" src="https://img.shields.io/badge/release-1.17.1_experimental-orange"></a>
 </p>
-<p align="center"><a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.0">Download</a> · <a href="README.ru.md">Русский</a> · <a href="docs/COMPARISON.md">Compare forks</a> · <a href="DEVELOPMENT.md">Source &amp; build</a></p>
+<p align="center"><a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.1">Download</a> · <a href="README.ru.md">Русский</a> · <a href="docs/COMPARISON.md">Compare forks</a> · <a href="DEVELOPMENT.md">Source &amp; build</a></p>
 
 An independent community fork of [DuoBar by Mike Li (Mikeli7666)](https://github.com/Mikeli7666/DuoBar). Keep battery, network and audio together in one menu bar indicator, with a more capable pop-up when you need the details.
 
@@ -94,7 +94,7 @@ After enabling diagnostics, Network offers **Check connection**. It checks HTTPS
 
 Requires macOS 14 Sonoma or later on Apple Silicon (arm64); Intel Macs are no longer supported.
 
-[Download the 1.17.0 DMG](https://github.com/squazaryu/T-DuoBar/releases/download/v1.17.0/T-DuoBar-1.17.0.dmg?build=46) · [Release notes and SHA-256](https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.0)
+[Download the 1.17.1 DMG](https://github.com/squazaryu/T-DuoBar/releases/download/v1.17.1/T-DuoBar-1.17.1.dmg) · [Release notes and SHA-256](https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.1)
 
 ```sh
 brew install --cask squazaryu/tap/t-duobar
@@ -119,6 +119,12 @@ If adopting a manually installed app, quit it and back up `/Applications/DuoBar.
 T-DuoBar keeps the four dots dedicated to **volume**, and builds out the battery/network/audio pop-up, VPN visibility, appearance settings, localization and Homebrew update flow. For example, [hummusaki/DuoBar](https://github.com/hummusaki/DuoBar#readme) focuses on configurable Bluetooth dots and classic/split-ring styles. Percentages and accessory readings also appear in other forks; we do not claim them as exclusive features.
 
 See the [documented comparison with upstream and another fork](docs/COMPARISON.md), checked on 21 October 2026.
+
+## New in 1.17.1 · build 47
+
+The Face Unlock panel explains what it is doing while it starts the camera, finds a face, waits for a blink and compares the scan. After signing in, go to **Settings → Face Unlock** to see how long each stage took and where the last scan stopped.
+
+[Release notes](release/1.17.1/RELEASE_NOTES_1.17.1.md) · [Checks and limits](release/1.17.1/VALIDATION.md)
 
 ## New in 1.17.0 · build 46
 
@@ -187,7 +193,7 @@ Face Unlock works only on this Mac: the camera turns on after you tap the lock-s
 
 VPN status includes only configured connections reported by macOS. It does not prove that all traffic is protected. A tunnel interface alone is not treated as proof of a VPN connection. Device battery data and time estimates depend on macOS/device support; missing readings remain explicit. Joining Wi-Fi starts only after explicit selection of a network; password-protected networks also require the Join button. Passwords are passed in memory to CoreWLAN and are never saved or logged. Enterprise and unsupported networks open macOS Wi-Fi Settings. T-DuoBar does not pair Bluetooth devices, and the charge-limit readout is unavailable.
 
-See [VALIDATION.md](release/1.17.0/VALIDATION.md) for the runtime and packaging checks for the current release.
+See [VALIDATION.md](release/1.17.1/VALIDATION.md) for the runtime and packaging checks for the current release.
 
 ## Build, source and credits
 

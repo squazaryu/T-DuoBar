@@ -7,9 +7,9 @@
   <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-222222?logo=apple&amp;logoColor=white">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple_Silicon-arm64-248A3D">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.0"><img alt="Экспериментальный выпуск 1.17.0" src="https://img.shields.io/badge/release-1.17.0_experimental-orange"></a>
+  <a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.1"><img alt="Экспериментальный выпуск 1.17.1" src="https://img.shields.io/badge/release-1.17.1_experimental-orange"></a>
 </p>
-<p align="center"><a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.0">Скачать</a> · <a href="README.md">English</a> · <a href="docs/COMPARISON.md">Сравнение форков</a> · <a href="DEVELOPMENT.md">Исходники и сборка</a></p>
+<p align="center"><a href="https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.1">Скачать</a> · <a href="README.md">English</a> · <a href="docs/COMPARISON.md">Сравнение форков</a> · <a href="DEVELOPMENT.md">Исходники и сборка</a></p>
 
 Независимый общественный форк [DuoBar от Mike Li (Mikeli7666)](https://github.com/Mikeli7666/DuoBar). Батарея, сеть и звук объединены в одном значке строки меню, а подробности и управление доступны в pop-up.
 
@@ -94,7 +94,7 @@
 
 Нужны macOS 14 Sonoma или новее и Mac на Apple Silicon (arm64); Intel больше не поддерживается.
 
-[Скачать DMG 1.17.0](https://github.com/squazaryu/T-DuoBar/releases/download/v1.17.0/T-DuoBar-1.17.0.dmg?build=46) · [Релиз и SHA-256](https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.0)
+[Скачать DMG 1.17.1](https://github.com/squazaryu/T-DuoBar/releases/download/v1.17.1/T-DuoBar-1.17.1.dmg) · [Релиз и SHA-256](https://github.com/squazaryu/T-DuoBar/releases/tag/v1.17.1)
 
 ```sh
 brew install --cask squazaryu/tap/t-duobar
@@ -119,6 +119,12 @@ open /Applications/DuoBar.app
 Наш акцент — **громкость в нижних точках** и расширенный pop-up для батареи, сети и звука, видимость VPN, оформление, локализации и обновления через Homebrew. Например, [hummusaki/DuoBar](https://github.com/hummusaki/DuoBar#readme) делает акцент на настраиваемых Bluetooth-точках и классическом/split-ring оформлении. Проценты и батареи аксессуаров есть и в других форках — мы не заявляем их как исключительные возможности T-DuoBar.
 
 [Сравнение документированных возможностей с оригиналом и другим форком](docs/COMPARISON.md), проверенное 21 октября 2026 года.
+
+## Новое в 1.17.1 · сборка 47
+
+Плашка Face Unlock показывает, когда включается камера, найдено лицо, ожидается моргание или идёт сравнение. После входа в **Настройки → Разблокировка** можно увидеть длительность каждого этапа и причину остановки последнего скана.
+
+[Заметки к выпуску](release/1.17.1/RELEASE_NOTES_1.17.1.md) · [Проверки и ограничения](release/1.17.1/VALIDATION.md)
 
 ## Новое в 1.17.0 · сборка 46
 
@@ -198,7 +204,7 @@ open /Applications/DuoBar.app
 
 VPN показывает только настроенные подключения, о которых сообщает macOS, и не гарантирует защиту всего трафика. Один лишь туннельный интерфейс не считается доказательством VPN. Показания аксессуаров и оценки времени зависят от macOS и оборудования; отсутствие данных обозначается явно. Подключение к Wi-Fi начинается только по явному выбору сети; для защищённых паролем сетей дополнительно нужно нажать Join. Пароль передаётся CoreWLAN в памяти, не сохраняется и не записывается в журнал. Для корпоративных и неподдерживаемых сетей открываются настройки Wi-Fi macOS. Приложение не выполняет сопряжение Bluetooth; лимит заряда недоступен.
 
-Проверки приложения и DMG для текущей версии описаны в [VALIDATION.md](release/1.17.0/VALIDATION.md).
+Проверки приложения и DMG для текущей версии описаны в [VALIDATION.md](release/1.17.1/VALIDATION.md).
 
 ## Исходники и авторы
 
